@@ -146,7 +146,7 @@ function EjerciciosPage() {
 
       {/* El formulario de alta solo lo ven quienes pueden crear ejercicios */}
       {puedeGestionarEjercicios && (
-        <form onSubmit={handleCrearEjercicio} className="grid grid-cols-2 gap-2 mb-6 bg-slate-800 p-4 rounded max-w-2xl">
+        <form onSubmit={handleCrearEjercicio} className="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-6 bg-slate-800 p-4 rounded max-w-2xl">
           <input
             type="text"
             placeholder="Nombre del ejercicio"
@@ -172,7 +172,7 @@ function EjerciciosPage() {
             placeholder="Descripción (opcional)"
             value={descripcion}
             onChange={(e) => setDescripcion(e.target.value)}
-            className="p-2 rounded bg-slate-700 text-white col-span-2"
+            className="p-2 rounded bg-slate-700 text-white sm:col-span-2"
             rows={2}
           />
 
@@ -180,16 +180,16 @@ function EjerciciosPage() {
             type="file"
             accept="image/*"
             onChange={(e) => setImagen(e.target.files ? e.target.files[0] : null)}
-            className="p-2 rounded bg-slate-700 text-white col-span-2"
+            className="p-2 rounded bg-slate-700 text-white sm:col-span-2"
           />
 
-          <button type="submit" className="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700 col-span-2">
+          <button type="submit" className="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700 sm:col-span-2">
             Agregar ejercicio
           </button>
         </form>
       )}
 
-      <div className="mb-4 flex items-center gap-2">
+      <div className="mb-4 flex flex-wrap items-center gap-2">
         <label className="text-white text-sm">Filtrar por sección:</label>
         <select
           value={filtroSeccion}
@@ -213,7 +213,7 @@ function EjerciciosPage() {
       )}
 
       {ejerciciosFiltrados && ejerciciosFiltrados.length > 0 && (
-        <div className="grid grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {ejerciciosFiltrados.map((ejercicio) => (
             <div key={ejercicio.id} className="bg-slate-800 rounded p-4">
               {ejercicio.imagenUrl ? (
@@ -261,7 +261,7 @@ function EjerciciosPage() {
       {ejercicioAmpliado && ejercicioAmpliado.imagenUrl && (
         <div
           onClick={() => setEjercicioAmpliado(null)}
-          className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-8 cursor-pointer"
+          className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4 sm:p-8 cursor-pointer"
         >
           <div className="max-w-3xl w-full">
             <img
@@ -280,10 +280,10 @@ function EjerciciosPage() {
       )}
 
       {ejercicioEditando && (
-        <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-8">
+        <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4 sm:p-8">
           <form
             onSubmit={handleActualizarEjercicio}
-            className="bg-slate-800 p-6 rounded max-w-md w-full grid grid-cols-1 gap-2"
+            className="bg-slate-800 p-6 rounded max-w-md w-full max-h-full overflow-y-auto grid grid-cols-1 gap-2"
           >
             <h2 className="text-white text-xl font-bold mb-2">Editar ejercicio</h2>
 

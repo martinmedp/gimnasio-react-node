@@ -21,6 +21,7 @@ function Layout() {
       ? [
         { to: '/planes', texto: 'Planes' },
         { to: '/asistencia', texto: 'Asistencia' },
+        { to: '/vencimientos', texto: 'Vencimientos' },
       ]
       : []),
     { to: '/entrenadores', texto: 'Entrenadores' },
@@ -37,7 +38,7 @@ function Layout() {
   return (
     <div className="min-h-screen bg-slate-900">
       <SincronizarSesion />
-      <nav className="sticky top-0 z-40 bg-slate-800 p-4 flex justify-between items-center">
+      <nav className="sticky top-0 z-40 bg-slate-800 p-4 flex flex-wrap justify-between items-center gap-3">
         <div className="flex gap-4 items-center flex-wrap">
           <Link to="/" className="text-white font-bold">
             Gimnasio
@@ -96,7 +97,7 @@ function Layout() {
         </div>
         <div className="flex items-center gap-4">
           {usuario && (
-            <span className="text-slate-400 text-sm">
+            <span className="hidden sm:inline text-slate-400 text-sm">
               {usuario.nombre} ({usuario.rol})
             </span>
           )}
@@ -106,7 +107,7 @@ function Layout() {
         </div>
       </nav>
 
-      <main className="p-8">
+      <main className="p-4 sm:p-8">
         <Outlet />
       </main>
     </div>

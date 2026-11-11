@@ -6,7 +6,16 @@ import axios from 'axios'
 // al compilar. IMPORTANTE: todo lo que empieza con VITE_ queda dentro del
 // código que recibe el navegador, así que nunca se ponen secretos ahí.
 // Se exporta para armar las direcciones de las imágenes (fotos, ejercicios)
-export const API_URL: string = import.meta.env.VITE_API_URL || 'http://localhost:3000'
+//export const API_URL: string = import.meta.env.VITE_API_URL || 'http://localhost:3000'
+// Dirección por defecto en desarrollo: el MISMO host desde el que se abrió la
+// página, con el puerto 3000 del backend. Así, si abres la app como
+// http://localhost:5173 en el PC, el backend es http://localhost:3000; y si la
+// abres como http://192.168.1.25:5173 desde el celular, el backend es
+// http://192.168.1.25:3000. No hay que cambiar nada según desde dónde se entre
+const API_URL_DESARROLLO = `http://${window.location.hostname}:3000`
+
+// Si VITE_API_URL está definida (producción), manda esa; si no, la de desarrollo
+export const API_URL: string = import.meta.env.VITE_API_URL || API_URL_DESARROLLO
 
 // Instancia de axios con la URL base ya configurada
 const api = axios.create({

@@ -93,41 +93,41 @@ function MiAsistenciaPage() {
           <button
             type="button"
             onClick={() => aplicarPreset('hoy')}
-            className="bg-slate-700 text-slate-200 px-3 py-1 rounded hover:bg-slate-600 text-sm"
+            className="objetivo-tactil bg-slate-700 text-slate-200 px-3 py-1 rounded hover:bg-slate-600 text-sm"
           >
             Hoy
           </button>
           <button
             type="button"
             onClick={() => aplicarPreset('semana')}
-            className="bg-slate-700 text-slate-200 px-3 py-1 rounded hover:bg-slate-600 text-sm"
+            className="objetivo-tactil bg-slate-700 text-slate-200 px-3 py-1 rounded hover:bg-slate-600 text-sm"
           >
             Esta semana
           </button>
           <button
             type="button"
             onClick={() => aplicarPreset('mes')}
-            className="bg-slate-700 text-slate-200 px-3 py-1 rounded hover:bg-slate-600 text-sm"
+            className="objetivo-tactil bg-slate-700 text-slate-200 px-3 py-1 rounded hover:bg-slate-600 text-sm"
           >
             Este mes
           </button>
           <button
             type="button"
             onClick={verTodo}
-            className="bg-slate-700 text-slate-200 px-3 py-1 rounded hover:bg-slate-600 text-sm"
+            className="objetivo-tactil bg-slate-700 text-slate-200 px-3 py-1 rounded hover:bg-slate-600 text-sm"
           >
             Todo
           </button>
         </div>
 
-        <div className="flex flex-wrap items-end gap-3">
+        <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-end gap-3">
           <div>
             <label className="text-slate-400 text-sm block mb-1">Desde</label>
             <input
               type="date"
               value={desde}
               onChange={(e) => setDesde(e.target.value)}
-              className="p-2 rounded bg-slate-700 text-white"
+              className="w-full sm:w-auto min-w-0 p-2 rounded bg-slate-700 text-white"
             />
           </div>
           <div>
@@ -136,7 +136,7 @@ function MiAsistenciaPage() {
               type="date"
               value={hasta}
               onChange={(e) => setHasta(e.target.value)}
-              className="p-2 rounded bg-slate-700 text-white"
+              className="w-full sm:w-auto min-w-0 p-2 rounded bg-slate-700 text-white"
             />
           </div>
         </div>

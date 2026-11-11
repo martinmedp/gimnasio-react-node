@@ -253,13 +253,14 @@ function RutinasPage() {
 
       {/* Crear una rutina nueva: solo quien puede gestionar rutinas */}
       {puedeGestionarRutinas && (
-        <form onSubmit={handleCrearRutina} className="flex gap-2 mb-8 bg-slate-800 p-4 rounded max-w-2xl">
+
+        <form onSubmit={handleCrearRutina} className="flex flex-col sm:flex-row gap-2 mb-8 bg-slate-800 p-4 rounded max-w-2xl">
           <input
             type="text"
             placeholder="Nombre de la rutina (ej. Pecho y tríceps)"
             value={nombreRutina}
             onChange={(e) => setNombreRutina(e.target.value)}
-            className="p-2 rounded bg-slate-700 text-white flex-1"
+            className="p-2 rounded bg-slate-700 text-white sm:flex-1"
           />
           <select
             value={diaRutina}
@@ -290,7 +291,7 @@ function RutinasPage() {
       <div className="flex flex-col gap-6">
         {rutinas?.map((rutina) => (
           <div key={rutina.id} className="bg-slate-800 rounded p-4">
-            <div className="flex justify-between items-center mb-3">
+            <div className="flex flex-wrap justify-between items-center gap-2 mb-3">
               <div>
                 <span className="bg-indigo-600 text-white text-xs px-2 py-1 rounded mr-2">
                   {rutina.diaSemana}
@@ -303,14 +304,14 @@ function RutinasPage() {
                 <div className="flex gap-2">
                   <button
                     onClick={() => abrirAgregarEjercicio(rutina.id)}
-                    className="bg-blue-600 text-white px-3 py-1 rounded hover:bg-blue-700 text-sm"
+                    className="objetivo-tactil bg-blue-600 text-white px-3 py-1 rounded hover:bg-blue-700 text-sm"
                   >
                     + Ejercicio
                   </button>
                   {esAdministrador && (
                     <button
                       onClick={() => handleEliminarRutina(rutina.id)}
-                      className="bg-red-600 text-white px-3 py-1 rounded hover:bg-red-700 text-sm"
+                      className="objetivo-tactil bg-red-600 text-white px-3 py-1 rounded hover:bg-red-700 text-sm"
                     >
                       Eliminar rutina
                     </button>
@@ -322,7 +323,7 @@ function RutinasPage() {
             {rutinaAgregandoEjercicio === rutina.id && (
               <form
                 onSubmit={(e) => handleAgregarEjercicio(e, rutina.id)}
-                className="grid grid-cols-4 gap-2 mb-4 bg-slate-900 p-3 rounded"
+                className="<YAxis tick={ESTILO_EJE} width={44} domain={dominio ?? ['auto', 'auto']} /> mb-4 bg-slate-900 p-3 rounded"
               >
                 <select
                   value={filtroSeccionAgregar}
@@ -330,7 +331,7 @@ function RutinasPage() {
                     setFiltroSeccionAgregar(e.target.value)
                     setEjercicioSeleccionado('')
                   }}
-                  className="p-2 rounded bg-slate-700 text-white col-span-4"
+                  className="p-2 rounded bg-slate-700 grid grid-cols-[minmax(0,1fr)] sm:grid-cols-4 gap-2"
                 >
                   <option value="">Filtrar por sección del cuerpo (todas)</option>
                   {secciones?.map((seccion) => (
@@ -343,7 +344,7 @@ function RutinasPage() {
                 <select
                   value={ejercicioSeleccionado}
                   onChange={(e) => setEjercicioSeleccionado(e.target.value)}
-                  className="p-2 rounded bg-slate-700 text-white col-span-4"
+                  className="p-2 rounded bg-slate-700 w-full min-w-0 text-white sm:col-span-4"
                 >
                   <option value="">Selecciona un ejercicio</option>
                   {ejerciciosFiltradosParaAgregar?.map((ejercicio) => (
@@ -375,14 +376,14 @@ function RutinasPage() {
                   placeholder="Peso: 15 o 12,14,16,13"
                   value={peso}
                   onChange={(e) => setPeso(e.target.value)}
-                  className="p-2 rounded bg-slate-700 text-white col-span-2"
+                  className="p-2 rounded bg-slate-700 text-white sm:col-span-2"
                 />
-                <p className="text-slate-400 text-xs col-span-4 -mt-1">
+                <p className="text-slate-400 text-xs sm:col-span-4 -mt-1">
                   Repeticiones y peso: un solo valor si es igual en todas las series, o varios separados por coma
                   (uno por serie), ej: 12,14,16,12. Las repeticiones también admiten texto libre, ej: al fallo. El
                   peso es opcional.
                 </p>
-                <button type="submit" className="bg-green-600 text-white px-3 py-2 rounded hover:bg-green-700 text-sm col-span-4">
+                <button type="submit" className="bg-green-600 text-white px-3 py-2 rounded hover:bg-green-700 text-sm sm:col-span-4">
                   Agregar
                 </button>
               </form>
@@ -391,9 +392,9 @@ function RutinasPage() {
             {itemEditando && rutina.rutinaEjercicios.some((i) => i.id === itemEditando.id) && (
               <form
                 onSubmit={(e) => handleActualizarItem(e, rutina.id)}
-                className="grid grid-cols-4 gap-2 mb-4 bg-slate-900 p-3 rounded border border-yellow-600"
+                className="<YAxis tick={ESTILO_EJE} width={44} domain={dominio ?? ['auto', 'auto']} /> mb-4 bg-slate-900 p-3 rounded border border-yellow-600"
               >
-                <p className="text-white text-sm col-span-4 font-bold">
+                <p className="text-white text-sm sm:col-span-4 font-bold">
                   Editando: {itemEditando.ejercicio.nombre}
                 </p>
                 <input
@@ -417,9 +418,9 @@ function RutinasPage() {
                   placeholder="Peso: 15 o 12,14,16,13"
                   value={pesoEdit}
                   onChange={(e) => setPesoEdit(e.target.value)}
-                  className="p-2 rounded bg-slate-700 text-white col-span-2"
+                  className="p-2 rounded bg-slate-700 text-white sm:col-span-2"
                 />
-                <div className="col-span-4 flex gap-2">
+                <div className="sm:col-span-4 flex gap-2">
                   <button type="submit" className="bg-blue-600 text-white px-3 py-2 rounded hover:bg-blue-700 text-sm">
                     Guardar cambios
                   </button>
@@ -439,7 +440,7 @@ function RutinasPage() {
             ) : (
               <div className="flex flex-col gap-2">
                 {rutina.rutinaEjercicios.map((item) => (
-                  <div key={item.id} className="flex items-center gap-3 bg-slate-900 p-2 rounded">
+                  <div key={item.id} className="flex flex-wrap items-center gap-3 bg-slate-900 p-2 rounded">
                     {item.ejercicio.imagenUrl ? (
                       <img
                         src={`${API_URL}${item.ejercicio.imagenUrl}`}
@@ -452,28 +453,33 @@ function RutinasPage() {
                         S/I
                       </div>
                     )}
-                    <div className="flex-1">
+                    {/* min-w-[10rem]: si el texto no tiene al menos ~160 px, los
+                        botones pasan a la línea de abajo en vez de apretarlo */}
+                    <div className="flex-1 min-w-40">
                       <p className="text-white text-sm font-bold">{item.ejercicio.nombre}</p>
                       <p className="text-slate-400 text-xs">
                         {item.series} series x {formatearRepeticiones(item.repeticiones)} — {formatearPeso(item.peso)}
                       </p>
                     </div>
-                    {/* Editar y quitar ejercicios: solo quien gestiona rutinas */}
+                    {/* Editar y quitar ejercicios: solo quien gestiona rutinas.
+                        En celular los botones ocupan su propia línea (w-full) para
+                        que el texto del ejercicio use todo el ancho; desde tableta
+                        (sm) vuelven a la misma línea que el texto */}
                     {puedeGestionarRutinas && (
-                      <>
+                      <div className="flex gap-2 w-full sm:w-auto justify-end">
                         <button
                           onClick={() => abrirEdicionItem(item)}
-                          className="bg-yellow-600 text-white px-2 py-1 rounded hover:bg-yellow-700 text-xs"
+                          className="objetivo-tactil bg-yellow-600 text-white px-2 py-1 rounded hover:bg-yellow-700 text-xs"
                         >
                           Editar
                         </button>
                         <button
                           onClick={() => handleQuitarEjercicio(rutina.id, item.id)}
-                          className="bg-red-600 text-white px-2 py-1 rounded hover:bg-red-700 text-xs"
+                          className="objetivo-tactil bg-red-600 text-white px-2 py-1 rounded hover:bg-red-700 text-xs"
                         >
                           Quitar
                         </button>
-                      </>
+                      </div>
                     )}
                   </div>
                 ))}
@@ -486,7 +492,7 @@ function RutinasPage() {
       {ejercicioAmpliado && ejercicioAmpliado.imagenUrl && (
         <div
           onClick={() => setEjercicioAmpliado(null)}
-          className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-8 cursor-pointer"
+          className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4 sm:p-8 cursor-pointer"
         >
           <div className="max-w-3xl w-full">
             <img

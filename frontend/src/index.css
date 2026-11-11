@@ -1,1 +1,40 @@
 @import "tailwindcss";
+
+/* Fondo del documento: del mismo color que el contenedor principal (slate-900).
+   Así, si alguna pantalla se pasa de ancho, lo que sobresale no aparece blanco */
+body {
+  background-color: #0f172a;
+}
+
+/* ===== Tamaño táctil =====
+Solo se activa en pantallas táctiles (el puntero "grueso" es el dedo).
+   En escritorio con ratón no cambia nada. */
+@media (pointer: coarse) {
+
+  /* Botones y enlaces con forma de botón: mínimo ~44 px de alto y de ancho,
+     con el texto centrado */
+  .objetivo-tactil {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    min-width: 44px;
+  }
+
+  /* Opciones del menú "Más": ocupan todo el ancho y el texto va a la izquierda */
+  .objetivo-tactil-opcion {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+  }
+}
+
+/* Texto de ayuda (placeholder) legible sobre los campos oscuros: el gris por
+defecto del navegador tiene poco contraste. Si ya se ve bien en tu
+   proyecto, puedes omitir esta regla */
+input::placeholder,
+textarea::placeholder {
+  color: #94a3b8;
+  /* slate-400 */
+  opacity: 1;
+}

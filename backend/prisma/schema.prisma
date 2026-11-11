@@ -34,21 +34,26 @@ model Usuario {
 }
 
 model Cliente {
-  id                Int              @id @default(autoincrement())
-  nombre            String
-  documento         String           @unique
-  telefono          String?
-  email             String?
-  fechaNacimiento   DateTime?
-  estatura          Float?
-  fotoUrl           String?
-  fechaInscripcion  DateTime         @default(now())
-  estado            String           @default("activo")
-  membresias        Membresia[]
-  asistencias       Asistencia[]
-  rutinas           Rutina[]
-  medidasCorporales MedidaCorporal[]
-  usuario           Usuario?
+  id                  Int              @id @default(autoincrement())
+  nombre              String
+  documento           String           @unique
+  telefono            String?
+  email               String?
+  fechaNacimiento     DateTime?
+  estatura            Float?
+  fotoUrl             String?
+  fechaInscripcion    DateTime         @default(now())
+  estado              String           @default("activo")
+  membresias          Membresia[]
+  asistencias         Asistencia[]
+  rutinas             Rutina[]
+  medidasCorporales   MedidaCorporal[]
+  usuario             Usuario?
+  // Autorización de tratamiento de datos personales (Ley 1581 de 2012).
+  // Si autorizacionDatosEn es null, no hay autorización registrada
+  autorizacionDatosEn DateTime?
+  autorizacionVersion String? // versión de la política que se aceptó, ej. "2026-11-v1"
+  autorizacionOrigen  String? // "autoregistro" (se registró solo) o "personal" (lo registró el personal)
 }
 
 model Plan {

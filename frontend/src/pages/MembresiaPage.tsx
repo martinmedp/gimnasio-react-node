@@ -192,11 +192,11 @@ function MembresiaPage() {
       {cliente && puedeGestionar && <p className="text-slate-400 mb-6">Documento: {cliente.documento}</p>}
 
       {puedeGestionar && (
-        <form onSubmit={handleInscribir} className="flex gap-2 mb-8 bg-slate-800 p-4 rounded max-w-2xl">
+        <form onSubmit={handleInscribir} className="flex flex-col sm:flex-row gap-2 mb-8 bg-slate-800 p-4 rounded max-w-2xl">
           <select
             value={planSeleccionado}
             onChange={(e) => setPlanSeleccionado(e.target.value)}
-            className="p-2 rounded bg-slate-700 text-white flex-1"
+            className="w-full min-w-0 p-2 rounded bg-slate-700 text-white sm:flex-1"
           >
             <option value="">Selecciona un plan para inscribir</option>
             {planes?.map((plan) => (
@@ -231,7 +231,7 @@ function MembresiaPage() {
 
           return (
             <div key={membresia.id} className="bg-slate-800 rounded p-4">
-              <div className="flex justify-between items-start mb-3">
+              <div className="flex flex-wrap justify-between items-start gap-3 mb-3">
                 <div>
                   <span className="text-white font-bold text-lg">{membresia.plan.nombre}</span>
                   <span className="text-slate-400 text-sm capitalize ml-2">({membresia.plan.tipo})</span>
@@ -249,16 +249,16 @@ function MembresiaPage() {
                 </div>
 
                 {puedeGestionar && membresia.estado === 'activa' && (
-                  <div className="flex gap-2">
+                  <div className="flex gap-2 w-full sm:w-auto">
                     <button
                       onClick={() => handleCambiarEstado(membresia.id, 'vencida')}
-                      className="bg-yellow-600 text-white px-3 py-1 rounded hover:bg-yellow-700 text-xs"
+                      className="objetivo-tactil bg-yellow-600 text-white px-3 py-1 rounded hover:bg-yellow-700 text-xs"
                     >
                       Marcar vencida
                     </button>
                     <button
                       onClick={() => handleCambiarEstado(membresia.id, 'cancelada')}
-                      className="bg-red-600 text-white px-3 py-1 rounded hover:bg-red-700 text-xs"
+                      className="objetivo-tactil bg-red-600 text-white px-3 py-1 rounded hover:bg-red-700 text-xs"
                     >
                       Cancelar
                     </button>
@@ -275,14 +275,14 @@ function MembresiaPage() {
                   <ul className="text-sm text-slate-300 mb-2">
                     {pagosVisibles.map((pago) => (
                       <li key={pago.id} className={`py-1 ${pago.anulado ? 'opacity-70' : ''}`}>
-                        <div className="flex items-center justify-between gap-3">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
                           {/* Un pago anulado se ve tachado */}
-                          <span className={pago.anulado ? 'line-through' : ''}>
+                          <span className={`min-w-0 wrap-break-word ${pago.anulado ? 'line-through' : ''}`}>
                             ${formatearPrecio(pago.monto)} — {pago.metodoPago} — {formatearFecha(pago.fecha)}
                             <span className="text-slate-500"> — atendido por {pago.registradoPor.nombre}</span>
                           </span>
 
-                          <span className="flex items-center gap-2">
+                          <span className="flex flex-wrap items-center gap-2">
                             {pago.anulado && (
                               <span className="bg-red-700 text-white text-xs px-2 py-0.5 rounded">Anulado</span>
                             )}
@@ -292,7 +292,7 @@ function MembresiaPage() {
                             {puedeGestionar && (
                               <button
                                 onClick={() => abrirPdf(`/pagos/${pago.id}/recibo`)}
-                                className="bg-purple-600 text-white px-3 py-1 rounded hover:bg-purple-700 text-xs whitespace-nowrap"
+                                className="objetivo-tactil bg-purple-600 text-white px-3 py-1 rounded hover:bg-purple-700 text-xs whitespace-nowrap"
                               >
                                 Recibo PDF
                               </button>
@@ -310,7 +310,7 @@ function MembresiaPage() {
                               ) : (
                                 <button
                                   onClick={() => abrirModalAnulacion(pago)}
-                                  className="bg-red-700 text-white px-3 py-1 rounded hover:bg-red-800 text-xs"
+                                  className="objetivo-tactil bg-red-700 text-white px-3 py-1 rounded hover:bg-red-800 text-xs"
                                 >
                                   Anular
                                 </button>
@@ -339,11 +339,11 @@ function MembresiaPage() {
                 {/* Registrar pago: solo si no hay ningún pago válido (los
                     anulados no cuentan, así se puede cargar el correcto) */}
                 {puedeGestionar && !tienePagoValido && (
-                  <div className="flex gap-2 items-center">
+                  <div className="flex flex-wrap gap-2 items-center">
                     <select
                       value={metodoPago}
                       onChange={(e) => setMetodoPago(e.target.value)}
-                      className="p-1 rounded bg-slate-700 text-white text-sm"
+                      className="p-2 rounded bg-slate-700 text-white text-sm"
                     >
                       <option value="efectivo">Efectivo</option>
                       <option value="tarjeta">Tarjeta</option>
@@ -351,7 +351,7 @@ function MembresiaPage() {
                     </select>
                     <button
                       onClick={() => handleRegistrarPago(membresia.id)}
-                      className="bg-blue-600 text-white px-3 py-1 rounded hover:bg-blue-700 text-sm"
+                      className="objetivo-tactil bg-blue-600 text-white px-3 py-1 rounded hover:bg-blue-700 text-sm"
                     >
                       Registrar pago (${formatearPrecio(membresia.plan.precio)})
                     </button>
@@ -367,7 +367,7 @@ function MembresiaPage() {
           hacer clic fuera, para no perder lo escrito por accidente */}
       {pagoAAnular && (
         <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-60 p-4">
-          <form onSubmit={handleConfirmarAnulacion} className="bg-slate-800 rounded p-6 w-full max-w-md">
+          <form onSubmit={handleConfirmarAnulacion} className="bg-slate-800 rounded p-6 w-full max-w-md max-h-full overflow-y-auto">
             <h2 className="text-white font-bold text-lg mb-2">Anular pago</h2>
             <p className="text-slate-300 text-sm mb-1">
               ${formatearPrecio(pagoAAnular.monto)} — {pagoAAnular.metodoPago} — {formatearFecha(pagoAAnular.fecha)}

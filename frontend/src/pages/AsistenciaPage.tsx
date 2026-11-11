@@ -218,7 +218,16 @@ function AsistenciaPage() {
     scanner
       .start(
         { facingMode: 'environment' },
-        { fps: 10, qrbox: 250 },
+        {
+          fps: 10,
+          // El recuadro de lectura mide el 70 % del lado menor del visor, en
+          // vez de 250 px fijos: así cabe en pantallas estrechas y en celulares
+          // girados, donde un recuadro fijo podría ser mayor que el visor
+          qrbox: (ancho, alto) => {
+            const lado = Math.floor(Math.min(ancho, alto) * 0.7)
+            return { width: lado, height: lado }
+          },
+        },
         (textoDecodificado) => {
           if (!escaneando.current) return
           escaneando.current = false
@@ -285,16 +294,16 @@ function AsistenciaPage() {
     <div>
       <h1 className="text-3xl font-bold text-white mb-6">Registro de asistencia</h1>
 
-      <div className="flex gap-2 mb-4">
+      <div className="flex flex-wrap gap-2 mb-4">
         <button
           onClick={() => handleCambiarModo('manual')}
-          className={`px-4 py-2 rounded ${modo === 'manual' ? 'bg-blue-600 text-white' : 'bg-slate-700 text-slate-300'}`}
+          className={`objetivo-tactil px-4 py-2 rounded ${modo === 'manual' ? 'bg-blue-600 text-white' : 'bg-slate-700 text-slate-300'}`}
         >
           Búsqueda manual
         </button>
         <button
           onClick={() => handleCambiarModo('escaner')}
-          className={`px-4 py-2 rounded ${modo === 'escaner' ? 'bg-blue-600 text-white' : 'bg-slate-700 text-slate-300'}`}
+          className={`objetivo-tactil px-4 py-2 rounded ${modo === 'escaner' ? 'bg-blue-600 text-white' : 'bg-slate-700 text-slate-300'}`}
         >
           Escanear QR
         </button>
@@ -316,7 +325,7 @@ function AsistenciaPage() {
             placeholder="Documento del cliente"
             value={documentoBuscado}
             onChange={(e) => setDocumentoBuscado(e.target.value)}
-            className="p-2 rounded bg-slate-700 text-white flex-1"
+            className="w-full min-w-0 p-2 rounded bg-slate-700 text-white flex-1"
             autoFocus
           />
           <button type="submit" className="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700">
@@ -389,28 +398,28 @@ function AsistenciaPage() {
           <button
             type="button"
             onClick={() => aplicarPresetHistorial('hoy')}
-            className="bg-slate-700 text-slate-200 px-3 py-1 rounded hover:bg-slate-600 text-sm"
+            className="objetivo-tactil bg-slate-700 text-slate-200 px-3 py-1 rounded hover:bg-slate-600 text-sm"
           >
             Hoy
           </button>
           <button
             type="button"
             onClick={() => aplicarPresetHistorial('semana')}
-            className="bg-slate-700 text-slate-200 px-3 py-1 rounded hover:bg-slate-600 text-sm"
+            className="objetivo-tactil bg-slate-700 text-slate-200 px-3 py-1 rounded hover:bg-slate-600 text-sm"
           >
             Esta semana
           </button>
           <button
             type="button"
             onClick={() => aplicarPresetHistorial('mes')}
-            className="bg-slate-700 text-slate-200 px-3 py-1 rounded hover:bg-slate-600 text-sm"
+            className="objetivo-tactil bg-slate-700 text-slate-200 px-3 py-1 rounded hover:bg-slate-600 text-sm"
           >
             Este mes
           </button>
           <button
             type="button"
             onClick={limpiarFiltrosHistorial}
-            className="bg-slate-700 text-slate-200 px-3 py-1 rounded hover:bg-slate-600 text-sm"
+            className="objetivo-tactil bg-slate-700 text-slate-200 px-3 py-1 rounded hover:bg-slate-600 text-sm"
           >
             Limpiar filtros
           </button>
@@ -423,7 +432,7 @@ function AsistenciaPage() {
               type="date"
               value={filtroDesde}
               onChange={(e) => setFiltroDesde(e.target.value)}
-              className="p-2 rounded bg-slate-700 text-white"
+              className="w-full min-w-0 p-2 rounded bg-slate-700 text-white"
             />
           </div>
           <div>
@@ -432,7 +441,7 @@ function AsistenciaPage() {
               type="date"
               value={filtroHasta}
               onChange={(e) => setFiltroHasta(e.target.value)}
-              className="p-2 rounded bg-slate-700 text-white"
+              className="w-full min-w-0 p-2 rounded bg-slate-700 text-white"
             />
           </div>
           <div>
@@ -440,7 +449,7 @@ function AsistenciaPage() {
             <select
               value={filtroClienteId}
               onChange={(e) => setFiltroClienteId(e.target.value)}
-              className="p-2 rounded bg-slate-700 text-white"
+              className="w-full min-w-0 p-2 rounded bg-slate-700 text-white"
             >
               <option value="">Todos</option>
               {clientes?.map((cliente) => (
@@ -485,8 +494,37 @@ function AsistenciaPage() {
         <p className="text-slate-400">No hay asistencias para estos filtros.</p>
       )}
 
+      {/* NUEVO: vista de celular (menos de 768 px). Cada entrada es una
+          tarjeta. md:hidden la oculta desde tableta, donde se ve la tabla.
+          El contador de entradas va aquí dentro porque el de la tabla queda
+          oculto junto con ella */}
       {historialMostrado && historialMostrado.length > 0 && (
-        <div className="overflow-x-auto">
+        <div className="md:hidden space-y-3">
+          {historialMostrado.map((asistencia) => (
+            <div key={asistencia.id} className="bg-slate-800 rounded p-4 text-white text-sm">
+              <p className="font-bold wrap-break-word">{asistencia.cliente.nombre}</p>
+              <p className="text-slate-400 text-xs">Doc. {asistencia.cliente.documento}</p>
+              <p className="text-slate-300 mt-2">{formatearFechaHora(asistencia.fecha)}</p>
+
+              {/* Las entradas forzadas muestran el motivo y quién las autorizó.
+                  Fondo orange-700 (no 600) para que el texto blanco se lea bien */}
+              {asistencia.forzada && (
+                <div className="mt-2">
+                  <span className="bg-orange-700 text-white text-xs px-2 py-1 rounded">Forzada</span>
+                  <p className="text-slate-400 text-xs mt-1">
+                    {describirMotivo(asistencia.motivoForzada)}
+                    {asistencia.autorizadaPor ? ` — autorizó ${asistencia.autorizadaPor.nombre}` : ''}
+                  </p>
+                </div>
+              )}
+            </div>
+          ))}
+          <p className="text-slate-400 text-sm">Entradas en esta selección: {historialMostrado.length}</p>
+        </div>
+      )}
+
+      {historialMostrado && historialMostrado.length > 0 && (
+        <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-left text-white text-sm">
             <thead>
               <tr className="border-b border-slate-700">
@@ -528,7 +566,7 @@ function AsistenciaPage() {
           nadie lo descarte por accidente: hay que elegir una opción */}
       {pendienteConfirmar && (
         <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-60 p-4">
-          <div className="bg-slate-800 rounded p-6 w-full max-w-md">
+          <div className="bg-slate-800 rounded p-6 w-full max-w-md max-h-full overflow-y-auto">
             <h2 className="text-white font-bold text-lg mb-1">Confirmar entrada</h2>
             <p className="text-slate-300 text-sm mb-3">
               {pendienteConfirmar.cliente.nombre} ({pendienteConfirmar.cliente.documento})
@@ -551,7 +589,7 @@ function AsistenciaPage() {
               Si continúas, la entrada quedará marcada como forzada y registrada a tu nombre.
             </p>
 
-            <div className="flex gap-2 justify-end">
+            <div className="flex flex-wrap gap-2 justify-end">
               <button
                 onClick={() => setPendienteConfirmar(null)}
                 className="bg-slate-600 text-white px-4 py-2 rounded hover:bg-slate-700"

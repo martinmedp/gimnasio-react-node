@@ -64,6 +64,12 @@ export const esquemaRegistroCliente = z.object({
     .max(30, 'El documento es demasiado largo'),
   email: correo,
   password: contrasena,
+  // z.literal(true) rechaza cualquier valor que no sea exactamente "true"
+  aceptaTratamientoDatos: z.literal(true, {
+    errorMap: () => ({ message: 'Debes aceptar la política de tratamiento de datos personales para registrarte' }),
+  }),
+  // Versión del texto que se aceptó: queda guardada como constancia
+  politicaVersion: z.string({ required_error: 'Falta la versión de la política' }).trim().min(1).max(50),
 });
 
 // El rol llega como texto desde el <select>, por eso coerce
@@ -104,4 +110,14 @@ export const esquemaCuentaCliente = z.object({
 // Cuerpo de PUT /clientes/:id/cuenta/password (restablecer la clave)
 export const esquemaClaveCliente = z.object({
   password: contrasena,
+});
+
+// Cuerpo de las acciones en que el PERSONAL deja constancia de que el
+// cliente autorizó el tratamiento de sus datos (alta de cliente y
+// regularización de clientes antiguos)
+export const esquemaAutorizacionPersonal = z.object({
+  autorizacion: z.literal(true, {
+    errorMap: () => ({ message: 'Debes confirmar que el cliente autorizó el tratamiento de sus datos personales' }),
+  }),
+  politicaVersion: z.string({ required_error: 'Falta la versión de la política' }).trim().min(1).max(50),
 });

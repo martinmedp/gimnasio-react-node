@@ -5,6 +5,7 @@ import { useAuth } from '../context/AuthContext'
 import { useNotification } from '../context/NotificationContext'
 import api from '../api'
 import { formatearFecha } from '../utils/formato'
+import GraficasProgreso from '../components/GraficasProgreso'
 
 interface Cliente {
   id: number
@@ -142,7 +143,7 @@ function MedidasPage() {
         </p>
       )}
 
-      <form onSubmit={handleRegistrarMedida} className="grid grid-cols-3 gap-2 mb-6 bg-slate-800 p-4 rounded max-w-3xl">
+      <form onSubmit={handleRegistrarMedida} className="grid grid-cols-2 sm:grid-cols-3 gap-2 mb-6 bg-slate-800 p-4 rounded max-w-3xl">
         <input
           type="number"
           step="0.1"
@@ -219,10 +220,10 @@ function MedidasPage() {
           placeholder="Notas (opcional)"
           value={nuevaMedida.notas}
           onChange={(e) => setNuevaMedida({ ...nuevaMedida, notas: e.target.value })}
-          className="p-2 rounded bg-slate-700 text-white col-span-3"
+          className="p-2 rounded bg-slate-700 text-white col-span-2 sm:col-span-3"
           rows={2}
         />
-        <button type="submit" className="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700 col-span-3">
+        <button type="submit" className="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700 col-span-2 sm:col-span-3">
           Registrar medición
         </button>
       </form>
@@ -238,8 +239,10 @@ function MedidasPage() {
         </p>
       )}
 
+      {/* Evolución en gráficas, sobre la tabla del historial */}
+      {medidas && medidas.length > 0 && <GraficasProgreso medidas={medidas} />}
       {medidas && medidas.length > 0 && (
-        <div className="overflow-x-auto">
+        <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-left text-white text-sm">
             <thead>
               <tr className="border-b border-slate-700">
@@ -283,6 +286,50 @@ function MedidasPage() {
               ))}
             </tbody>
           </table>
+        </div>
+      )}
+
+      {/* NUEVO: vista para celular (menos de 768 px). Cada medición es una
+          tarjeta con la fecha arriba y los valores en dos columnas, cada uno
+          con su etiqueta visible. md:hidden la oculta desde tableta, donde
+          se muestra la tabla de arriba. Son los mismos datos y las mismas
+          reglas de permisos: solo quien puede eliminar ve el botón */}
+      {medidas && medidas.length > 0 && (
+        <div className="md:hidden space-y-3">
+          {medidas.map((medida) => (
+            <div key={medida.id} className="bg-slate-800 rounded p-4">
+              <div className="flex items-center justify-between mb-3">
+                <p className="text-white font-bold">{formatearFecha(medida.fecha)}</p>
+                {puedeEliminar && (
+                  <button
+                    onClick={() => handleEliminarMedida(medida.id)}
+                    className="objetivo-tactil bg-red-600 text-white px-3 py-1 rounded hover:bg-red-700 text-xs"
+                  >
+                    Eliminar
+                  </button>
+                )}
+              </div>
+
+              {/* dl/dt/dd es la estructura semántica para pares etiqueta-valor.
+                  El "?? '-'" muestra un guion cuando la medida no se registró */}
+              <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
+                {[
+                  { etiqueta: 'Peso (kg)', valor: medida.peso },
+                  { etiqueta: 'IMC', valor: medida.imc },
+                  { etiqueta: '% Grasa', valor: medida.porcentajeGrasa },
+                  { etiqueta: 'Cintura (cm)', valor: medida.circunferenciaCintura },
+                  { etiqueta: 'Cadera (cm)', valor: medida.circunferenciaCadera },
+                  { etiqueta: 'Brazo (cm)', valor: medida.circunferenciaBrazo },
+                  { etiqueta: 'Muslo (cm)', valor: medida.circunferenciaMuslo },
+                ].map((campo) => (
+                  <div key={campo.etiqueta}>
+                    <dt className="text-slate-400 text-xs">{campo.etiqueta}</dt>
+                    <dd className="text-white">{campo.valor ?? '-'}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+          ))}
         </div>
       )}
     </div>

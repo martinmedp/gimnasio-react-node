@@ -29,6 +29,8 @@ import { validarCuerpo } from './utils/validar';
 import { esquemaRegistroCliente } from './utils/esquemas';
 import respaldosRouter from './routes/respaldos';
 import { iniciarProgramador } from './utils/programador';
+import vencimientosRouter from './routes/vencimientos';
+import prisma from './prisma';
 
 const app = express();
 const PORT = Number(process.env.PORT ?? 3000);
@@ -38,7 +40,24 @@ const PORT = Number(process.env.PORT ?? 3000);
 app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
 
 // CORS: solo el frontend puede usar la API desde un navegador
-app.use(cors({ origin: [process.env.FRONTEND_URL ?? 'http://localhost:5173'] }));
+//app.use(cors({ origin: [process.env.FRONTEND_URL ?? 'http://localhost:5173'] }));
+
+// Orígenes (direcciones de la página) a los que se les permite hablar con la
+// API. Siempre se permite el frontend configurado (FRONTEND_URL o, si no
+// existe, localhost:5173)
+const origenesPermitidos: (string | RegExp)[] = [process.env.FRONTEND_URL ?? 'http://localhost:5173'];
+
+// Solo en desarrollo (cuando NO es producción) se permite además el acceso
+// desde otros equipos de la red local, para probar la app desde el celular.
+// La expresión regular acepta las direcciones privadas habituales
+// (192.168.x.x, 10.x.x.x y 172.16-31.x.x) con el puerto 5173 de Vite
+if (process.env.NODE_ENV !== 'production') {
+  origenesPermitidos.push(
+    /^http:\/\/(localhost|127\.0\.0\.1|192\.168\.\d{1,3}\.\d{1,3}|10\.\d{1,3}\.\d{1,3}\.\d{1,3}|172\.(1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3}):5173$/
+  );
+}
+
+app.use(cors({ origin: origenesPermitidos }));
 
 app.use(express.json());
 
@@ -65,7 +84,31 @@ app.use('/auth/login', limitadorLogin);
 app.use('/auth/registro-cliente', limitadorRegistro);
 // El registro público no tiene token que verificar, así que su validación
 // va aquí, justo después del límite de intentos y antes del router de auth
-app.post('/auth/registro-cliente', validarCuerpo(esquemaRegistroCliente));
+// Registro público: valida (incluida la aceptación de la política) y, cuando
+// el registro termina bien, deja constancia de la autorización. Se hace al
+// terminar la respuesta (evento "finish") para no tener que tocar la ruta
+// de registro. Si por algún motivo falla este paso, queda registrado en la
+// consola y el cliente aparece en Clientes como "Sin autorización", donde el
+// personal puede regularizarlo
+app.post('/auth/registro-cliente', validarCuerpo(esquemaRegistroCliente), (req, res, next) => {
+  res.on('finish', async () => {
+    if (res.statusCode !== 201) return;
+    try {
+      const documento = String(req.body.documento);
+      await prisma.cliente.updateMany({
+        where: { OR: [{ documento }, { documento: documento.trim() }], autorizacionDatosEn: null },
+        data: {
+          autorizacionDatosEn: new Date(),
+          autorizacionVersion: String(req.body.politicaVersion),
+          autorizacionOrigen: 'autoregistro',
+        },
+      });
+    } catch (error) {
+      console.error('[autorización] No se pudo registrar la autorización del nuevo cliente:', error);
+    }
+  });
+  next();
+});
 
 app.use('/uploads', express.static(path.join(__dirname, '../uploads')));
 
@@ -91,6 +134,7 @@ app.use('/categorias-gasto', categoriasGastoRouter);
 app.use('/gastos', gastosRouter);
 app.use('/estadisticas', estadisticasRouter);
 app.use('/respaldos', respaldosRouter);
+app.use('/vencimientos', vencimientosRouter);
 
 // Manejador de errores de subida de archivos. Express reconoce un
 // manejador de errores porque tiene CUATRO parámetros, y debe ir DESPUÉS

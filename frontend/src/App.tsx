@@ -21,6 +21,8 @@ import GastosPage from './pages/GastosPage'
 import CategoriasGastoPage from './pages/CategoriasGastoPage'
 import CierresPage from './pages/CierresPage'
 import RespaldosPage from './pages/RespaldosPage'
+import VencimientosPage from './pages/VencimientosPage'
+import PoliticaDatosPage from './pages/PoliticaDatosPage'
 
 // Grupos de roles reutilizados en varias rutas. Reflejan la matriz de
 // permisos del backend y el menú de navegación
@@ -33,6 +35,7 @@ function App() {
     <Routes>
       <Route path="/login" element={<LoginPage />} />
       <Route path="/registro" element={<RegistroClientePage />} />
+      <Route path="/politica-de-datos" element={<PoliticaDatosPage />} />
 
       <Route element={<ProtectedRoute />}>
         <Route element={<Layout />}>
@@ -53,6 +56,7 @@ function App() {
             <Route path="/gastos" element={<GastosPage />} />
             <Route path="/categorias-gasto" element={<CategoriasGastoPage />} />
             <Route path="/cierres" element={<CierresPage />} />
+            <Route path="/vencimientos" element={<VencimientosPage />} />
           </Route>
 
           {/* Solo Administrador */}
