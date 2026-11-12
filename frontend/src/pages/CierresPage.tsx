@@ -409,7 +409,7 @@ function CierresPage() {
                     type="button"
                     onClick={handleCerrar}
                     disabled={!contadoValido || cerrando}
-                    className="col-span-2 bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700 disabled:opacity-50"
+                    className="col-span-2 bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 disabled:opacity-50"
                   >
                     {cerrando ? 'Cerrando...' : 'Confirmar cierre'}
                   </button>
@@ -482,7 +482,7 @@ function CierresPage() {
                     </td>
                     <td className="py-2 pr-4">
                       {cierre.cerradoPor.nombre}
-                      <span className="block text-slate-500 text-xs">{formatearFechaHora(cierre.fechaCierre)}</span>
+                      <span className="block  text-xs">{formatearFechaHora(cierre.fechaCierre)}</span>
                     </td>
                     <td className="py-2 flex gap-2">
                       <button

@@ -202,7 +202,7 @@ function GastosPage() {
         <button
           type="submit"
           disabled={guardando}
-          className="col-span-3 bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700 disabled:opacity-50"
+          className="col-span-3 bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 disabled:opacity-50"
         >
           {guardando ? 'Guardando...' : 'Registrar gasto'}
         </button>

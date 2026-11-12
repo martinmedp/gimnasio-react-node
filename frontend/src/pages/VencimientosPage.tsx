@@ -132,7 +132,7 @@ interface TablaSeccionProps {
 
 function TablaEscritorio({ seccion, elementos, vacio, onMarcarVencida }: TablaSeccionProps) {
   if (elementos.length === 0) {
-    return <p className="text-slate-500 text-sm">{vacio}</p>
+    return <p className=" text-sm">{vacio}</p>
   }
 
   return (
@@ -156,7 +156,7 @@ function TablaEscritorio({ seccion, elementos, vacio, onMarcarVencida }: TablaSe
               <tr key={elemento.membresiaId} className="border-b border-slate-800 align-top">
                 <td className="py-2 pr-4">
                   {elemento.cliente.nombre}
-                  <span className="block text-slate-500 text-xs">{elemento.cliente.documento}</span>
+                  <span className="block  text-xs">{elemento.cliente.documento}</span>
                 </td>
                 {/* El teléfono se muestra tal como está guardado, para que
                     un dato mal escrito se note y se pueda corregir */}
@@ -186,21 +186,21 @@ function TablaEscritorio({ seccion, elementos, vacio, onMarcarVencida }: TablaSe
                         href={`https://wa.me/${whatsapp}?text=${encodeURIComponent(armarMensaje(seccion, elemento))}`}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="bg-green-600 text-white px-3 py-1 rounded hover:bg-green-700 text-xs"
+                        className="bg-green-700 text-white px-3 py-1 rounded hover:bg-green-800 text-xs"
                       >
                         WhatsApp
                       </a>
                     )}
                     <Link
                       to={`/clientes/${elemento.cliente.id}/membresia`}
-                      className="bg-teal-600 text-white px-3 py-1 rounded hover:bg-teal-700 text-xs"
+                      className="bg-blue-600 text-white px-3 py-1 rounded hover:bg-blue-700 text-xs"
                     >
                       Membresía
                     </Link>
                     {onMarcarVencida && (
                       <button
                         onClick={() => onMarcarVencida(elemento)}
-                        className="bg-yellow-600 text-white px-3 py-1 rounded hover:bg-yellow-700 text-xs"
+                        className="bg-yellow-700 text-white px-3 py-1 rounded hover:bg-yellow-800 text-xs"
                       >
                         Marcar vencida
                       </button>

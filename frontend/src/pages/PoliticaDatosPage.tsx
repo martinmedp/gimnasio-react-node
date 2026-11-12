@@ -25,7 +25,7 @@ function PoliticaDatosPage() {
         </Link>
 
         <h1 className="text-3xl font-bold text-white mb-1">Política de tratamiento de datos personales</h1>
-        <p className="text-slate-500 text-sm mb-6">Versión {POLITICA_VERSION}</p>
+        <p className=" text-sm mb-6">Versión {POLITICA_VERSION}</p>
 
         {incompleta && (
           <div className="bg-red-900/40 border border-red-700 text-red-200 text-sm rounded p-3 mb-6">

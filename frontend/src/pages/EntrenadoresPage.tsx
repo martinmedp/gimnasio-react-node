@@ -152,7 +152,7 @@ function EntrenadoresPage() {
             onChange={(e) => setTelefono(e.target.value)}
             className="p-2 rounded bg-slate-700 text-white"
           />
-          <button type="submit" className="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700 col-span-3">
+          <button type="submit" className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 col-span-3">
             Agregar entrenador
           </button>
         </form>
@@ -225,14 +225,14 @@ function EntrenadoresPage() {
                   onChange={(e) => setHoraFin(e.target.value)}
                   className="p-2 rounded bg-slate-700 text-white"
                 />
-                <button type="submit" className="bg-green-600 text-white px-2 py-1 rounded hover:bg-green-700 text-sm">
+                <button type="submit" className="bg-blue-600 text-white px-2 py-1 rounded hover:bg-blue-700 text-sm">
                   Agregar
                 </button>
               </form>
             )}
 
             {entrenador.horarios.length === 0 ? (
-              <p className="text-slate-500 text-sm">Sin horario asignado.</p>
+              <p className=" text-sm">Sin horario asignado.</p>
             ) : (
               <ul className="text-sm text-slate-300 space-y-1">
                 {entrenador.horarios.map((horario) => (

@@ -183,7 +183,7 @@ function EjerciciosPage() {
             className="p-2 rounded bg-slate-700 text-white sm:col-span-2"
           />
 
-          <button type="submit" className="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700 sm:col-span-2">
+          <button type="submit" className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 sm:col-span-2">
             Agregar ejercicio
           </button>
         </form>
@@ -239,7 +239,7 @@ function EjerciciosPage() {
                 <div className="flex gap-2 mt-2">
                   <button
                     onClick={() => abrirEdicion(ejercicio)}
-                    className="bg-yellow-600 text-white px-3 py-1 rounded hover:bg-yellow-700 text-sm"
+                    className="bg-yellow-700 text-white px-3 py-1 rounded hover:bg-yellow-800 text-sm"
                   >
                     Editar
                   </button>

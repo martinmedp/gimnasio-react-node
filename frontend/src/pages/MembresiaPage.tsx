@@ -174,7 +174,7 @@ function MembresiaPage() {
 
   const renderAlerta = (alerta: Membresia['alerta']) => {
     if (alerta === 'vencida') return <span className="bg-red-600 text-xs px-2 py-1 rounded ml-2">Vencida</span>
-    if (alerta === 'proxima') return <span className="bg-yellow-600 text-xs px-2 py-1 rounded ml-2">Próxima a vencer</span>
+    if (alerta === 'proxima') return <span className="bg-yellow-700 text-xs px-2 py-1 rounded ml-2">Próxima a vencer</span>
     return null
   }
 
@@ -205,7 +205,7 @@ function MembresiaPage() {
               </option>
             ))}
           </select>
-          <button type="submit" className="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700">
+          <button type="submit" className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">
             Inscribir
           </button>
         </form>
@@ -252,7 +252,7 @@ function MembresiaPage() {
                   <div className="flex gap-2 w-full sm:w-auto">
                     <button
                       onClick={() => handleCambiarEstado(membresia.id, 'vencida')}
-                      className="objetivo-tactil bg-yellow-600 text-white px-3 py-1 rounded hover:bg-yellow-700 text-xs"
+                      className="objetivo-tactil bg-yellow-700 text-white px-3 py-1 rounded hover:bg-yellow-800 text-xs"
                     >
                       Marcar vencida
                     </button>
@@ -270,7 +270,7 @@ function MembresiaPage() {
                 <p className="text-slate-400 text-sm font-bold mb-1">Pagos:</p>
 
                 {pagosVisibles.length === 0 ? (
-                  <p className="text-slate-500 text-sm">Sin pagos registrados.</p>
+                  <p className=" text-sm">Sin pagos registrados.</p>
                 ) : (
                   <ul className="text-sm text-slate-300 mb-2">
                     {pagosVisibles.map((pago) => (
@@ -279,7 +279,7 @@ function MembresiaPage() {
                           {/* Un pago anulado se ve tachado */}
                           <span className={`min-w-0 wrap-break-word ${pago.anulado ? 'line-through' : ''}`}>
                             ${formatearPrecio(pago.monto)} — {pago.metodoPago} — {formatearFecha(pago.fecha)}
-                            <span className="text-slate-500"> — atendido por {pago.registradoPor.nombre}</span>
+                            <span className=""> — atendido por {pago.registradoPor.nombre}</span>
                           </span>
 
                           <span className="flex flex-wrap items-center gap-2">
@@ -304,7 +304,7 @@ function MembresiaPage() {
                             {esAdministrador &&
                               !pago.anulado &&
                               (pago.cierreCajaId ? (
-                                <span className="text-slate-500 text-xs whitespace-nowrap">
+                                <span className=" text-xs whitespace-nowrap">
                                   En cierre #{pago.cierreCajaId}
                                 </span>
                               ) : (

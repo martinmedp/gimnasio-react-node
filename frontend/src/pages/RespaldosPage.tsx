@@ -204,7 +204,7 @@ function RespaldosPage() {
               <button
                 onClick={handleRespaldarAhora}
                 disabled={creando || data.enCurso}
-                className="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700 disabled:opacity-50"
+                className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 disabled:opacity-50"
               >
                 {creando || data.enCurso ? 'Creando respaldo...' : 'Respaldar ahora'}
               </button>
@@ -235,7 +235,7 @@ function RespaldosPage() {
                   {guardando ? 'Guardando...' : 'Guardar'}
                 </button>
               </div>
-              <p className="text-slate-500 text-xs">
+              <p className=" text-xs">
                 Hora guardada: {data.configuracion.hora} (formato de 24 horas, aunque el selector muestre a. m. / p. m.).
                 Se ejecuta mientras el sistema esté encendido; si estaba apagado a esa hora, se hace al encenderlo.
               </p>
@@ -267,7 +267,7 @@ function RespaldosPage() {
                       <td className="py-2 pr-4">
                         {respaldo.origen === 'manual' ? 'Manual' : 'Programado'}
                         {respaldo.creadoPor && (
-                          <span className="block text-slate-500 text-xs">{respaldo.creadoPor.nombre}</span>
+                          <span className="block  text-xs">{respaldo.creadoPor.nombre}</span>
                         )}
                       </td>
                       <td className="py-2 pr-4">
@@ -282,7 +282,7 @@ function RespaldosPage() {
                         {respaldo.estado === 'error' ? (
                           <span className="text-red-300">{respaldo.mensaje}</span>
                         ) : respaldo.archivo === null ? (
-                          <span className="text-slate-500">Archivo eliminado (se conservan los últimos 14)</span>
+                          <span className="">Archivo eliminado (se conservan los últimos 14)</span>
                         ) : respaldo.disponible ? (
                           <span className="text-slate-400">{respaldo.archivo}</span>
                         ) : (

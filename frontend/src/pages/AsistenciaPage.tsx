@@ -328,7 +328,7 @@ function AsistenciaPage() {
             className="w-full min-w-0 p-2 rounded bg-slate-700 text-white flex-1"
             autoFocus
           />
-          <button type="submit" className="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700">
+          <button type="submit" className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">
             Registrar
           </button>
         </form>
@@ -377,7 +377,7 @@ function AsistenciaPage() {
               <p className="text-white text-sm font-bold">
                 {asistencia.cliente.nombre}
                 {asistencia.forzada && (
-                  <span className="ml-2 bg-orange-600 text-white text-xs font-normal px-2 py-0.5 rounded">
+                  <span className="ml-2 bg-orange-700 text-white text-xs font-normal px-2 py-0.5 rounded">
                     Forzada
                   </span>
                 )}
@@ -543,14 +543,14 @@ function AsistenciaPage() {
                   <td className="py-2">
                     {asistencia.forzada ? (
                       <>
-                        <span className="bg-orange-600 text-white text-xs px-2 py-0.5 rounded">Forzada</span>
+                        <span className="bg-orange-700 text-white text-xs px-2 py-0.5 rounded">Forzada</span>
                         <span className="block text-slate-400 text-xs mt-1">
                           {describirMotivo(asistencia.motivoForzada)}
                           {asistencia.autorizadaPor ? ` — autorizó ${asistencia.autorizadaPor.nombre}` : ''}
                         </span>
                       </>
                     ) : (
-                      <span className="text-slate-600">—</span>
+                      <span className="">—</span>
                     )}
                   </td>
                 </tr>
@@ -598,7 +598,7 @@ function AsistenciaPage() {
               </button>
               <button
                 onClick={handleConfirmarForzada}
-                className="bg-orange-600 text-white px-4 py-2 rounded hover:bg-orange-700"
+                className="bg-orange-700 text-white px-4 py-2 rounded hover:bg-orange-800"
               >
                 Registrar de todos modos
               </button>

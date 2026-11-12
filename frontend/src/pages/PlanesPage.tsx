@@ -164,7 +164,7 @@ function PlanesPage() {
             className="p-2 rounded bg-slate-700 text-white"
           />
         )}
-        <button type="submit" className="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700 col-span-3">
+        <button type="submit" className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 col-span-3">
           Crear plan
         </button>
       </form>
@@ -252,7 +252,7 @@ function PlanesPage() {
                 <td className="py-2 flex gap-2">
                   <button
                     onClick={() => abrirEdicion(plan)}
-                    className="bg-yellow-600 text-white px-3 py-1 rounded hover:bg-yellow-700 text-sm"
+                    className="bg-yellow-700 text-white px-3 py-1 rounded hover:bg-yellow-800 text-sm"
                   >
                     Editar
                   </button>

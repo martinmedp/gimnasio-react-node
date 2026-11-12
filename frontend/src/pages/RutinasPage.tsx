@@ -273,7 +273,7 @@ function RutinasPage() {
               </option>
             ))}
           </select>
-          <button type="submit" className="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700">
+          <button type="submit" className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">
             Crear rutina
           </button>
         </form>
@@ -383,7 +383,7 @@ function RutinasPage() {
                   (uno por serie), ej: 12,14,16,12. Las repeticiones también admiten texto libre, ej: al fallo. El
                   peso es opcional.
                 </p>
-                <button type="submit" className="bg-green-600 text-white px-3 py-2 rounded hover:bg-green-700 text-sm sm:col-span-4">
+                <button type="submit" className="bg-blue-600 text-white px-3 py-2 rounded hover:bg-blue-700 text-sm sm:col-span-4">
                   Agregar
                 </button>
               </form>
@@ -469,7 +469,7 @@ function RutinasPage() {
                       <div className="flex gap-2 w-full sm:w-auto justify-end">
                         <button
                           onClick={() => abrirEdicionItem(item)}
-                          className="objetivo-tactil bg-yellow-600 text-white px-2 py-1 rounded hover:bg-yellow-700 text-xs"
+                          className="objetivo-tactil bg-yellow-700 text-white px-2 py-1 rounded hover:bg-yellow-800 text-xs"
                         >
                           Editar
                         </button>

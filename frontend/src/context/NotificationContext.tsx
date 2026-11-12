@@ -32,7 +32,7 @@ const NotificationContext = createContext<NotificationContextType | undefined>(u
 
 // Colores de fondo según el tipo de notificación
 const COLOR_TOAST: Record<TipoToast, string> = {
-  exito: 'bg-green-600',
+  exito: 'bg-green-700',
   error: 'bg-red-600',
   info: 'bg-slate-700',
 }
@@ -112,8 +112,8 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
               <button
                 onClick={() => responderConfirmacion(true)}
                 className={`px-4 py-2 rounded text-white ${confirmacion.variante === 'peligro'
-                    ? 'bg-red-600 hover:bg-red-700'
-                    : 'bg-blue-600 hover:bg-blue-700'
+                  ? 'bg-red-600 hover:bg-red-700'
+                  : 'bg-blue-600 hover:bg-blue-700'
                   }`}
               >
                 {confirmacion.textoAceptar ?? 'Aceptar'}

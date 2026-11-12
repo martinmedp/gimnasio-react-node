@@ -223,7 +223,7 @@ function MedidasPage() {
           className="p-2 rounded bg-slate-700 text-white col-span-2 sm:col-span-3"
           rows={2}
         />
-        <button type="submit" className="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700 col-span-2 sm:col-span-3">
+        <button type="submit" className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 col-span-2 sm:col-span-3">
           Registrar medición
         </button>
       </form>

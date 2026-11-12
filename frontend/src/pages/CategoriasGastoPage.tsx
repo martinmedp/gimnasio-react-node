@@ -108,7 +108,7 @@ function CategoriasGastoPage() {
           onChange={(e) => setNombreNueva(e.target.value)}
           className="p-2 rounded bg-slate-700 text-white flex-1"
         />
-        <button type="submit" className="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700">
+        <button type="submit" className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">
           Agregar
         </button>
       </form>
@@ -164,7 +164,7 @@ function CategoriasGastoPage() {
                     <>
                       <button
                         onClick={() => abrirEdicion(categoria)}
-                        className="bg-yellow-600 text-white px-3 py-1 rounded hover:bg-yellow-700 text-sm"
+                        className="bg-yellow-700 text-white px-3 py-1 rounded hover:bg-yellow-800 text-sm"
                       >
                         Editar
                       </button>

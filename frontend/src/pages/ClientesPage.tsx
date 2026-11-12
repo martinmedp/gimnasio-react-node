@@ -846,7 +846,7 @@ function ClientesPage() {
           </p>
           <button
             onClick={() => cambiarCuenta('pendientes')}
-            className="bg-yellow-600 text-white px-3 py-1 rounded hover:bg-yellow-700 text-sm whitespace-nowrap"
+            className="bg-yellow-700 text-white px-3 py-1 rounded hover:bg-yellow-800 text-sm whitespace-nowrap"
           >
             Ver pendientes
           </button>

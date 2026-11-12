@@ -49,7 +49,7 @@ function TablaGastos({ gastos, mostrarCierre = false, onEliminar }: TablaGastosP
                       Cierre #{gasto.cierreCajaId}
                     </span>
                   ) : (
-                    <span className="bg-yellow-600 text-xs px-2 py-1 rounded">Pendiente</span>
+                    <span className="bg-yellow-700 text-xs px-2 py-1 rounded">Pendiente</span>
                   )}
                 </td>
               )}
@@ -59,7 +59,7 @@ function TablaGastos({ gastos, mostrarCierre = false, onEliminar }: TablaGastosP
                       (el backend también lo rechaza): solo mostramos el
                       botón si sigue pendiente */}
                   {gasto.cierreCajaId ? (
-                    <span className="text-slate-500 text-xs">Cerrado</span>
+                    <span className=" text-xs">Cerrado</span>
                   ) : (
                     <button
                       onClick={() => onEliminar(gasto)}
