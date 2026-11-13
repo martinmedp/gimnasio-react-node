@@ -14,23 +14,37 @@ model Rol {
 }
 
 model Usuario {
-  id                     Int          @id @default(autoincrement())
-  nombre                 String
-  email                  String       @unique
-  password               String
-  rolId                  Int
-  rol                    Rol          @relation(fields: [rolId], references: [id])
-  clienteId              Int?         @unique
-  cliente                Cliente?     @relation(fields: [clienteId], references: [id])
-  activo                 Boolean      @default(true)
-  pagosRegistrados       Pago[]       @relation("PagoRegistradoPor")
-  pagosAnulados          Pago[]       @relation("PagoAnuladoPor") // pagos que este usuario anuló
-  respaldosCreados       Respaldo[]   @relation("RespaldoCreadoPor") // respaldos que este usuario lanzó a mano
-  gastosRegistrados      Gasto[] // nuevo: relación inversa hacia los gastos que este usuario registró
-  cierresRealizados      CierreCaja[] @relation("CierreCerradoPor")
-  cierresRevertidos      CierreCaja[] @relation("CierreRevertidoPor")
-  asistenciasAutorizadas Asistencia[] @relation("AsistenciaAutorizadaPor") // entradas forzadas que este usuario autorizó
-  pagos                  Pago[]
+  id                         Int          @id @default(autoincrement())
+  nombre                     String
+  email                      String       @unique
+  password                   String
+  rolId                      Int
+  rol                        Rol          @relation(fields: [rolId], references: [id])
+  clienteId                  Int?         @unique
+  cliente                    Cliente?     @relation(fields: [clienteId], references: [id])
+  activo                     Boolean      @default(true)
+  // ===== Datos personales del PERSONAL =====
+  // Todos opcionales: los usuarios que ya existen no los tienen, y los
+  // usuarios con rol Cliente guardan estos datos en su ficha de Cliente.
+  // El formulario de creación del personal los pedirá; la base los acepta vacíos.
+  // "documento" es único, y como MySQL admite varios NULL en un índice único,
+  // los usuarios sin documento no chocan entre sí
+  documento                  String?      @unique
+  telefono                   String?
+  direccion                  String?
+  fechaNacimiento            DateTime?
+  fechaIngreso               DateTime?
+  fotoUrl                    String?
+  contactoEmergenciaNombre   String?
+  contactoEmergenciaTelefono String?
+  pagosRegistrados           Pago[]       @relation("PagoRegistradoPor")
+  pagosAnulados              Pago[]       @relation("PagoAnuladoPor") // pagos que este usuario anuló
+  respaldosCreados           Respaldo[]   @relation("RespaldoCreadoPor") // respaldos que este usuario lanzó a mano
+  gastosRegistrados          Gasto[] // nuevo: relación inversa hacia los gastos que este usuario registró
+  cierresRealizados          CierreCaja[] @relation("CierreCerradoPor")
+  cierresRevertidos          CierreCaja[] @relation("CierreRevertidoPor")
+  asistenciasAutorizadas     Asistencia[] @relation("AsistenciaAutorizadaPor") // entradas forzadas que este usuario autorizó
+  pagos                      Pago[]
 }
 
 model Cliente {
