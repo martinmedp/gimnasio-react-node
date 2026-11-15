@@ -78,12 +78,82 @@ const rolId = z.coerce
   .int('Rol no válido')
   .positive('Selecciona un rol');
 
+// ===== Datos personales del personal (documento, teléfono, dirección...) =====
+// Todos son opcionales en el esquema. Los formularios mandan "" cuando un
+// campo queda sin llenar, y cada ayudante lo convierte en null ("sin dato").
+// Un campo AUSENTE (undefined) se deja como está: en una edición significa
+// "no tocar este dato", mientras que "" significa "borrarlo"
+
+// Texto libre opcional, con un largo máximo
+const textoOpcional = (max: number, mensaje: string) =>
+  z
+    .string({ invalid_type_error: 'El dato debe ser texto' })
+    .trim()
+    .max(max, mensaje)
+    .nullish()
+    .transform((valor) => (valor === undefined ? undefined : valor ? valor : null));
+
+// Teléfono opcional: de 7 a 20 caracteres entre dígitos, espacios,
+// paréntesis, + y -
+const telefonoOpcional = z
+  .string({ invalid_type_error: 'El teléfono debe ser texto' })
+  .trim()
+  .refine((valor) => valor === '' || /^[\d\s()+-]{7,20}$/.test(valor), {
+    message: 'El teléfono no es válido (usa solo números, espacios, + o -)',
+  })
+  .nullish()
+  .transform((valor) => (valor === undefined ? undefined : valor ? valor : null));
+
+// ¿Es una fecha real con formato AAAA-MM-DD? Comparar con toISOString evita
+// que JavaScript "corrija" en silencio una fecha imposible: 2026-02-31
+// pasaría a ser el 3 de marzo sin avisar
+function esFechaReal(valor: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(valor)) return false;
+  const fecha = new Date(valor);
+  return !Number.isNaN(fecha.getTime()) && fecha.toISOString().slice(0, 10) === valor;
+}
+
+// Fecha opcional. Llega como texto "AAAA-MM-DD" (lo que manda un
+// <input type="date">) y sale como Date. "permitirFutura" es false para la
+// fecha de nacimiento y true para la de ingreso (alguien puede empezar el
+// mes que viene)
+function fechaOpcional(nombreCampo: string, permitirFutura: boolean) {
+  return z
+    .string({ invalid_type_error: `La ${nombreCampo} debe ser una fecha` })
+    .trim()
+    .superRefine((valor, ctx) => {
+      if (valor === '') return; // vacío = sin dato, se acepta
+      const mensajeInvalida = `La ${nombreCampo} no es una fecha válida`;
+      if (!esFechaReal(valor) || new Date(valor).getFullYear() < 1900) {
+        ctx.addIssue({ code: z.ZodIssueCode.custom, message: mensajeInvalida });
+        return;
+      }
+      if (!permitirFutura && new Date(valor).getTime() > Date.now()) {
+        ctx.addIssue({ code: z.ZodIssueCode.custom, message: `La ${nombreCampo} no puede ser futura` });
+      }
+    })
+    .nullish()
+    .transform((valor) => (valor === undefined ? undefined : valor ? new Date(valor) : null));
+}
+
+// Los datos personales del personal, reutilizados al crear y al editar
+const datosPersonalesPersonal = {
+  documento: textoOpcional(30, 'El documento es demasiado largo'),
+  telefono: telefonoOpcional,
+  direccion: textoOpcional(200, 'La dirección no puede superar los 200 caracteres'),
+  fechaNacimiento: fechaOpcional('fecha de nacimiento', false),
+  fechaIngreso: fechaOpcional('fecha de ingreso', true),
+  contactoEmergenciaNombre: textoOpcional(100, 'El nombre del contacto de emergencia no puede superar los 100 caracteres'),
+  contactoEmergenciaTelefono: telefonoOpcional,
+};
+
 // Cuerpo de POST /usuarios (crear personal)
 export const esquemaUsuarioNuevo = z.object({
   nombre,
   email: correo,
   password: contrasena,
   rolId,
+  ...datosPersonalesPersonal,
 });
 
 // Cuerpo de PUT /usuarios/:id. Aquí la contraseña es opcional: vacía o
@@ -98,6 +168,7 @@ export const esquemaUsuarioEdicion = z.object({
     .refine((valor) => !valor || (valor.length >= 8 && valor.length <= 72), {
       message: 'La contraseña debe tener entre 8 y 72 caracteres',
     }),
+  ...datosPersonalesPersonal,
 });
 
 // Cuerpo de POST /clientes/:id/cuenta (el Administrador crea la cuenta
@@ -120,4 +191,12 @@ export const esquemaAutorizacionPersonal = z.object({
     errorMap: () => ({ message: 'Debes confirmar que el cliente autorizó el tratamiento de sus datos personales' }),
   }),
   politicaVersion: z.string({ required_error: 'Falta la versión de la política' }).trim().min(1).max(50),
+});
+
+// Cuerpo de PUT /usuarios/:id/estado (activar o desactivar una cuenta del personal)
+export const esquemaEstadoUsuario = z.object({
+  activo: z.boolean({
+    required_error: 'Indica si la cuenta debe quedar activa',
+    invalid_type_error: 'El estado debe ser verdadero o falso',
+  }),
 });

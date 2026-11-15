@@ -1,15 +1,17 @@
-import { cloneElement, useEffect, useId, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { useNotification } from '../context/NotificationContext'
-import api, { API_URL } from '../api'
+import api from '../api'
 
 
 import { mensajeDeError } from '../utils/errores'
 import { POLITICA_VERSION } from '../config/politicaDatos'
 // NUEVO: panel que se desliza desde la derecha (creado en el paso 1)
 import PanelLateral from '../components/PanelLateral'
+import Avatar from '../components/Avatar'
+import Campo from '../components/Campo'
 // NUEVO: menú "⋯ Más" de cada fila (type = solo se importa el tipo)
 import MenuFila, { type OpcionMenu } from '../components/MenuFila'
 
@@ -63,11 +65,6 @@ const clienteVacio: NuevoClienteForm = {
   estatura: '',
 }
 
-// NUEVO: pequeño envoltorio "etiqueta + campo". Dentro del panel los campos
-// quedan en dos columnas; con la etiqueta siempre visible se sabe qué dato es
-// cada uno incluso después de escribirlo (el placeholder desaparece al
-// escribir). "className" permite que un campo ocupe las dos columnas
-
 // NUEVO: validación en el navegador antes de llamar al servidor. Devuelve un
 // objeto { campo: mensaje }; si está vacío, todo está bien. El servidor sigue
 // validando con zod: esto solo ahorra una ida y vuelta y da el mensaje
@@ -81,92 +78,8 @@ function validarCliente(d: { nombre: string; documento: string; email: string | 
   return errores
 }
 
-// Envoltorio "etiqueta + campo + error". Mejoras respecto a la versión anterior:
-// - La etiqueta queda VINCULADA al campo (htmlFor/id): al pulsarla se enfoca el
-//   campo y los lectores de pantalla la anuncian
-// - "obligatorio" muestra un asterisco rojo
-// - "error" pinta el borde en rojo y muestra el mensaje debajo del campo
-// El campo (input) entra como hijo y cloneElement le agrega los atributos
-// necesarios sin tener que repetirlos en cada input
-function Campo({
-  etiqueta,
-  className = '',
-  obligatorio = false,
-  error,
-  children,
-}: {
-  etiqueta: string
-  className?: string
-  obligatorio?: boolean
-  error?: string
-  children: React.ReactElement<any>
-}) {
-  // useId genera un identificador único y estable para este campo
-  const id = useId()
-  const idError = `${id}-error`
-
-  return (
-    <div className={`min-w-0 ${className}`}>
-      <label htmlFor={id} className="text-slate-400 text-sm block mb-1">
-        {etiqueta}
-        {obligatorio && <span className="text-red-400" aria-hidden="true"> *</span>}
-      </label>
-      {cloneElement(children, {
-        id,
-        // aria-invalid y aria-describedby avisan a los lectores de pantalla
-        // de que hay un error y dónde está su texto
-        'aria-invalid': error ? true : undefined,
-        'aria-describedby': error ? idError : undefined,
-        'aria-required': obligatorio || undefined,
-        // Se conservan las clases originales del input y se añade el borde rojo
-        className: `${children.props.className ?? ''} ${error ? 'ring-1 ring-red-500' : ''}`,
-      })}
-      {error && (
-        <p id={idError} className="text-red-400 text-xs mt-1">
-          {error}
-        </p>
-      )}
-    </div>
-  )
-}
 
 
-
-// NUEVO: avatar del cliente. Con foto la muestra; sin foto dibuja un círculo
-// con las iniciales (primeras letras de las dos primeras palabras del nombre).
-// "tamano" permite usarlo pequeño en la tabla y grande en el panel de edición
-function Avatar({
-  nombre,
-  fotoUrl,
-  tamano = 'normal',
-}: {
-  nombre: string
-  fotoUrl: string | null
-  tamano?: 'normal' | 'grande'
-}) {
-  const clases = tamano === 'grande' ? 'w-16 h-16 text-xl' : 'w-10 h-10 text-sm'
-
-  if (fotoUrl) {
-    return <img src={`${API_URL}${fotoUrl}`} alt={nombre} className={`${clases} object-cover rounded-full`} />
-  }
-
-  // split(/\s+/) separa por espacios (aunque haya varios seguidos)
-  const iniciales = nombre
-    .trim()
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((palabra) => palabra[0]?.toUpperCase() ?? '')
-    .join('')
-
-  return (
-    <div
-      aria-label={nombre}
-      className={`${clases} rounded-full bg-slate-600 text-white flex items-center justify-center font-semibold`}
-    >
-      {iniciales || '?'}
-    </div>
-  )
-}
 
 // NUEVO: filas grises que parpadean mientras llega la primera carga de la
 // lista. Es mejor que un "Cargando..." suelto: reserva el espacio y evita

@@ -1,6 +1,7 @@
 import multer from 'multer';
 import path from 'path';
 import crypto from 'crypto';
+import fs from 'fs';
 
 // Error propio para los rechazos de archivos: así index.ts puede
 // distinguirlo de cualquier otro error y responder con un mensaje claro
@@ -19,11 +20,17 @@ const TAMANO_MAXIMO_MB = 5;
 // Crea un "subidor" de imágenes de Multer para una carpeta de uploads.
 // Reemplaza la configuración que se repetía en cada ruta, y agrega
 // validación de tipo y de tamaño.
-export function crearSubidaDeImagenes(carpeta: 'clientes' | 'ejercicios') {
+export function crearSubidaDeImagenes(carpeta: 'clientes' | 'ejercicios' | 'usuarios') {
   const storage = multer.diskStorage({
     // __dirname es backend/src/utils, así que ../../uploads es backend/uploads
     destination: (req, file, cb) => {
-      cb(null, path.join(__dirname, '../../uploads', carpeta));
+      const destino = path.join(__dirname, '../../uploads', carpeta);
+      // Multer NO crea la carpeta cuando el destino se da como función: si no
+      // existe, la subida falla. "recursive" la crea si falta y no hace nada si
+      // ya está. Así la carpeta nueva "usuarios" funciona sin crearla a mano, y
+      // también en una instalación nueva (git no guarda carpetas vacías)
+      fs.mkdirSync(destino, { recursive: true });
+      cb(null, destino);
     },
     // El nombre NO usa el original que manda el usuario: es la hora más
     // 12 caracteres aleatorios, con la extensión según el tipo ya validado
