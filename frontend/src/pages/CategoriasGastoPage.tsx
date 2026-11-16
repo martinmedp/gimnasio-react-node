@@ -3,6 +3,8 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useAuth } from '../context/AuthContext'
 import { useNotification } from '../context/NotificationContext'
 import api from '../api'
+import { mensajeDeError } from '../utils/errores'
+import Campo from '../components/Campo'
 
 interface CategoriaGasto {
   id: number
@@ -18,6 +20,8 @@ function CategoriasGastoPage() {
   const puedeGestionar = usuario?.rol === 'Administrador' || usuario?.rol === 'Recepcionista'
 
   const [nombreNueva, setNombreNueva] = useState('')
+  // Error del campo del formulario de alta (vacío = sin error)
+  const [errorNueva, setErrorNueva] = useState('')
 
   // Edición en línea: guardamos cuál fila se está editando y su texto.
   // null = ninguna fila en edición
@@ -37,18 +41,19 @@ function CategoriasGastoPage() {
     e.preventDefault()
 
     if (!nombreNueva.trim()) {
-      notificar('El nombre es obligatorio', 'error')
+      setErrorNueva('El nombre es obligatorio')
       return
     }
 
     try {
       await api.post('/categorias-gasto', { nombre: nombreNueva.trim() })
       setNombreNueva('')
+      setErrorNueva('')
       queryClient.invalidateQueries({ queryKey: ['categorias-gasto'] })
       notificar('Categoría creada correctamente', 'exito')
-    } catch (err: any) {
+    } catch (err) {
       // El backend responde 409 si ya existe una categoría con ese nombre
-      notificar(err.response?.data?.error || 'Error al crear la categoría', 'error')
+      notificar(mensajeDeError(err, 'Error al crear la categoría'), 'error')
     }
   }
 
@@ -68,8 +73,8 @@ function CategoriasGastoPage() {
       setEditandoId(null)
       queryClient.invalidateQueries({ queryKey: ['categorias-gasto'] })
       notificar('Categoría actualizada correctamente', 'exito')
-    } catch (err: any) {
-      notificar(err.response?.data?.error || 'Error al actualizar la categoría', 'error')
+    } catch (err) {
+      notificar(mensajeDeError(err, 'Error al actualizar la categoría'), 'error')
     }
   }
 
@@ -84,10 +89,10 @@ function CategoriasGastoPage() {
       await api.delete(`/categorias-gasto/${categoria.id}`)
       queryClient.invalidateQueries({ queryKey: ['categorias-gasto'] })
       notificar('Categoría eliminada', 'exito')
-    } catch (err: any) {
+    } catch (err) {
       // Si la categoría ya tiene gastos, el backend responde 409 con un
       // mensaje claro ("tiene gastos asociados") y lo mostramos tal cual
-      notificar(err.response?.data?.error || 'Error al eliminar la categoría', 'error')
+      notificar(mensajeDeError(err, 'Error al eliminar la categoría'), 'error')
     }
   }
 
@@ -100,15 +105,29 @@ function CategoriasGastoPage() {
     <div>
       <h1 className="text-3xl font-bold text-white mb-6">Categorías de gasto</h1>
 
-      <form onSubmit={handleCrear} className="flex gap-2 mb-6 bg-slate-800 p-4 rounded max-w-xl">
-        <input
-          type="text"
-          placeholder="Nombre de la categoría (ej. Mantenimiento)"
-          value={nombreNueva}
-          onChange={(e) => setNombreNueva(e.target.value)}
-          className="p-2 rounded bg-slate-700 text-white flex-1"
-        />
-        <button type="submit" className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">
+      {/* Alta: en celular el campo y el botón se apilan; desde 640 px (sm) van
+          en una fila, con el botón alineado al borde inferior del campo */}
+      <form
+        onSubmit={handleCrear}
+        noValidate
+        className="flex flex-col sm:flex-row sm:items-end gap-2 mb-6 bg-slate-800 p-4 rounded max-w-xl"
+      >
+        <Campo etiqueta="Nueva categoría" className="sm:flex-1" obligatorio error={errorNueva}>
+          <input
+            type="text"
+            placeholder="Ej. Mantenimiento"
+            value={nombreNueva}
+            onChange={(e) => {
+              setNombreNueva(e.target.value)
+              setErrorNueva('')
+            }}
+            className="w-full min-w-0 p-2 rounded bg-slate-700 text-white"
+          />
+        </Campo>
+        <button
+          type="submit"
+          className="objetivo-tactil bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700"
+        >
           Agregar
         </button>
       </form>
@@ -120,67 +139,74 @@ function CategoriasGastoPage() {
         <p className="text-slate-400">Todavía no hay categorías. Crea la primera arriba.</p>
       )}
 
+      {/* Lista de filas (en vez de tabla): se adapta sola al ancho, sin
+          necesidad de una vista aparte para celular */}
       {categorias && categorias.length > 0 && (
-        <table className="w-full max-w-xl text-left text-white">
-          <thead>
-            <tr className="border-b border-slate-700">
-              <th className="py-2">Nombre</th>
-              <th className="py-2">Acciones</th>
-            </tr>
-          </thead>
-          <tbody>
-            {categorias.map((categoria) => (
-              <tr key={categoria.id} className="border-b border-slate-800">
-                <td className="py-2 pr-4">
-                  {editandoId === categoria.id ? (
-                    <input
-                      type="text"
-                      value={nombreEdit}
-                      onChange={(e) => setNombreEdit(e.target.value)}
-                      className="p-1 rounded bg-slate-700 text-white w-full"
-                      autoFocus
-                    />
-                  ) : (
-                    categoria.nombre
-                  )}
-                </td>
-                <td className="py-2 flex gap-2">
-                  {editandoId === categoria.id ? (
-                    <>
-                      <button
-                        onClick={() => handleGuardarEdicion(categoria.id)}
-                        className="bg-blue-600 text-white px-3 py-1 rounded hover:bg-blue-700 text-sm"
-                      >
-                        Guardar
-                      </button>
-                      <button
-                        onClick={() => setEditandoId(null)}
-                        className="bg-slate-600 text-white px-3 py-1 rounded hover:bg-slate-700 text-sm"
-                      >
-                        Cancelar
-                      </button>
-                    </>
-                  ) : (
-                    <>
-                      <button
-                        onClick={() => abrirEdicion(categoria)}
-                        className="bg-yellow-700 text-white px-3 py-1 rounded hover:bg-yellow-800 text-sm"
-                      >
-                        Editar
-                      </button>
-                      <button
-                        onClick={() => handleEliminar(categoria)}
-                        className="bg-red-600 text-white px-3 py-1 rounded hover:bg-red-700 text-sm"
-                      >
-                        Eliminar
-                      </button>
-                    </>
-                  )}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <ul className="max-w-xl space-y-2">
+          {categorias.map((categoria) => (
+            <li key={categoria.id} className="bg-slate-800 rounded p-3">
+              {editandoId === categoria.id ? (
+                // Edición en línea dentro de un formulario: Enter guarda y
+                // Escape cancela. El campo ocupa el ancho y, si los botones no
+                // caben a su lado, pasan a la línea de abajo (flex-wrap)
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault()
+                    handleGuardarEdicion(categoria.id)
+                  }}
+                  className="flex flex-wrap items-center gap-2"
+                >
+                  <input
+                    type="text"
+                    aria-label={`Nombre de la categoría ${categoria.nombre}`}
+                    value={nombreEdit}
+                    onChange={(e) => setNombreEdit(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Escape') setEditandoId(null)
+                    }}
+                    className="flex-1 min-w-[10rem] p-2 rounded bg-slate-700 text-white"
+                    autoFocus
+                  />
+                  <div className="flex gap-2">
+                    <button
+                      type="submit"
+                      className="objetivo-tactil bg-blue-600 text-white px-3 py-1 rounded hover:bg-blue-700 text-sm"
+                    >
+                      Guardar
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setEditandoId(null)}
+                      className="objetivo-tactil bg-slate-600 text-white px-3 py-1 rounded hover:bg-slate-700 text-sm"
+                    >
+                      Cancelar
+                    </button>
+                  </div>
+                </form>
+              ) : (
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  {/* min-w-0 + wrap-break-word: un nombre largo se parte en
+                      líneas en vez de empujar los botones */}
+                  <span className="text-white min-w-0 wrap-break-word">{categoria.nombre}</span>
+                  <div className="flex gap-2">
+                    <button
+                      onClick={() => abrirEdicion(categoria)}
+                      className="objetivo-tactil bg-blue-600 text-white px-3 py-1 rounded hover:bg-blue-700 text-sm"
+                    >
+                      Editar
+                    </button>
+                    <button
+                      onClick={() => handleEliminar(categoria)}
+                      className="objetivo-tactil bg-red-600 text-white px-3 py-1 rounded hover:bg-red-700 text-sm"
+                    >
+                      Eliminar
+                    </button>
+                  </div>
+                </div>
+              )}
+            </li>
+          ))}
+        </ul>
       )}
     </div>
   )
