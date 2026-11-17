@@ -270,7 +270,7 @@ function MembresiaPage() {
                 <p className="text-slate-400 text-sm font-bold mb-1">Pagos:</p>
 
                 {pagosVisibles.length === 0 ? (
-                  <p className=" text-sm">Sin pagos registrados.</p>
+                  <p className="text-slate-400 text-sm">Sin pagos registrados.</p>
                 ) : (
                   <ul className="text-sm text-slate-300 mb-2">
                     {pagosVisibles.map((pago) => (
@@ -304,7 +304,7 @@ function MembresiaPage() {
                             {esAdministrador &&
                               !pago.anulado &&
                               (pago.cierreCajaId ? (
-                                <span className=" text-xs whitespace-nowrap">
+                                <span className="text-slate-400 text-xs whitespace-nowrap">
                                   En cierre #{pago.cierreCajaId}
                                 </span>
                               ) : (

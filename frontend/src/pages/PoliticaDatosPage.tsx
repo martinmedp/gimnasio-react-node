@@ -6,7 +6,7 @@ function Seccion({ titulo, children }: { titulo: string; children: ReactNode }) 
   return (
     <section className="mb-6">
       <h2 className="text-white font-bold text-lg mb-2">{titulo}</h2>
-      <div className="text-slate-300 text-sm space-y-2">{children}</div>
+      <div className="text-slate-300 text-sm space-y-2 wrap-break-word">{children}</div>
     </section>
   )
 }
@@ -18,18 +18,18 @@ function PoliticaDatosPage() {
   const incompleta = Object.values(RESPONSABLE).some((valor) => valor.includes('[COMPLETAR'))
 
   return (
-    <div className="min-h-screen bg-slate-900 p-6">
+    <div className="min-h-screen bg-slate-900 p-4 sm:p-6">
       <div className="max-w-3xl mx-auto">
-        <Link to="/login" className="text-slate-400 hover:text-white text-sm inline-block mb-4">
+        <Link to="/login" className="objetivo-tactil text-slate-400 hover:text-white text-sm inline-block mb-4">
           ← Ir al inicio de sesión
         </Link>
 
-        <h1 className="text-3xl font-bold text-white mb-1">Política de tratamiento de datos personales</h1>
-        <p className=" text-sm mb-6">Versión {POLITICA_VERSION}</p>
+        <h1 className="text-2xl sm:text-3xl font-bold text-white mb-1">Política de tratamiento de datos personales</h1>
+        <p className="text-slate-400 text-sm mb-6">Versión {POLITICA_VERSION}</p>
 
         {incompleta && (
           <div className="bg-red-900/40 border border-red-700 text-red-200 text-sm rounded p-3 mb-6">
-            Esta política todavía tiene datos por completar. Edita <code>src/config/politicaDatos.ts</code> antes de
+            Esta política todavía tiene datos por completar. Edita <code className="break-all">src/config/politicaDatos.ts</code> antes de
             usarla con clientes reales.
           </div>
         )}

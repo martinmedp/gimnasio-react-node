@@ -214,7 +214,7 @@ function GastosPage() {
 
       {/* ===== Panel: REGISTRAR GASTO ===== */}
       <PanelLateral abierto={panelAbierto} titulo="Registrar gasto" onCerrar={() => setPanelAbierto(false)}>
-        <form onSubmit={handleRegistrar} noValidate className="grid grid-cols-[repeat(2,minmax(0,1fr))] gap-3">
+        <form onSubmit={handleRegistrar} noValidate className="grid grid-cols-2 gap-3">
           {categorias && categorias.length === 0 && (
             <p className="text-yellow-400 text-sm col-span-2">
               Todavía no hay categorías.{' '}
@@ -334,7 +334,7 @@ function GastosPage() {
         {/* En celular: rejilla de dos columnas (Desde/Hasta y Categoría/Método
             lado a lado, y Estado a todo el ancho). Desde 640 px (sm): una fila
             normal con saltos de línea, como antes */}
-        <div className="grid grid-cols-[repeat(2,minmax(0,1fr))] sm:flex sm:flex-wrap items-end gap-3">
+        <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-end gap-3">
           <div>
             <label className="text-slate-400 text-sm block mb-1">Desde</label>
             <input

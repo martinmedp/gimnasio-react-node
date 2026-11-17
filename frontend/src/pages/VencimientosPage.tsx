@@ -132,7 +132,7 @@ interface TablaSeccionProps {
 
 function TablaEscritorio({ seccion, elementos, vacio, onMarcarVencida }: TablaSeccionProps) {
   if (elementos.length === 0) {
-    return <p className=" text-sm">{vacio}</p>
+    return <p className="text-slate-400 text-sm">{vacio}</p>
   }
 
   return (
@@ -156,7 +156,7 @@ function TablaEscritorio({ seccion, elementos, vacio, onMarcarVencida }: TablaSe
               <tr key={elemento.membresiaId} className="border-b border-slate-800 align-top">
                 <td className="py-2 pr-4">
                   {elemento.cliente.nombre}
-                  <span className="block  text-xs">{elemento.cliente.documento}</span>
+                  <span className="block text-slate-400 text-xs">{elemento.cliente.documento}</span>
                 </td>
                 {/* El teléfono se muestra tal como está guardado, para que
                     un dato mal escrito se note y se pueda corregir */}

@@ -164,7 +164,7 @@ function CategoriasGastoPage() {
                     onKeyDown={(e) => {
                       if (e.key === 'Escape') setEditandoId(null)
                     }}
-                    className="flex-1 min-w-[10rem] p-2 rounded bg-slate-700 text-white"
+                    className="flex-1 min-w-40 p-2 rounded bg-slate-700 text-white"
                     autoFocus
                   />
                   <div className="flex gap-2">

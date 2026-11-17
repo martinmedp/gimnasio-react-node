@@ -57,6 +57,32 @@ async function mensajeDeErrorDeDescarga(error: unknown, porDefecto: string): Pro
   return mensajeDeError(error, porDefecto)
 }
 
+// Insignia de estado del respaldo: la usan la tabla (escritorio) y las
+// tarjetas (celular), así se ve igual en las dos vistas
+function InsigniaEstado({ estado }: { estado: string }) {
+  return estado === 'ok' ? (
+    <span className="bg-green-700 text-white text-xs px-2 py-1 rounded whitespace-nowrap">Correcto</span>
+  ) : (
+    <span className="bg-red-700 text-white text-xs px-2 py-1 rounded whitespace-nowrap">Falló</span>
+  )
+}
+
+// Texto de la columna "Detalle": el error si falló, o el estado del archivo.
+// Compartido por la tabla y las tarjetas para no repetir la lógica
+function DetalleRespaldo({ respaldo }: { respaldo: RespaldoRegistro }) {
+  if (respaldo.estado === 'error') {
+    return <span className="text-red-300">{respaldo.mensaje}</span>
+  }
+  if (respaldo.archivo === null) {
+    return <span className="text-slate-400">Archivo eliminado (se conservan los últimos 14)</span>
+  }
+  if (respaldo.disponible) {
+    // break-all: un nombre de archivo no tiene espacios donde partirse
+    return <span className="text-slate-400 break-all">{respaldo.archivo}</span>
+  }
+  return <span className="text-yellow-400">El archivo ya no está en el servidor</span>
+}
+
 function RespaldosPage() {
   const { usuario } = useAuth()
   const { notificar } = useNotification()
@@ -186,7 +212,7 @@ function RespaldosPage() {
     <div>
       <h1 className="text-3xl font-bold text-white mb-2">Respaldos</h1>
       <p className="text-slate-400 text-sm mb-6 max-w-3xl">
-        Cada respaldo guarda la base de datos completa y las imágenes (fotos de clientes y ejercicios) en un solo archivo.
+        Cada respaldo guarda la base de datos completa y las imágenes (fotos de clientes, del personal y ejercicios) en un solo archivo.
         Se conservan los últimos 14. Descarga de vez en cuando uno y guárdalo fuera de este equipo (un USB o tu nube):
         si el disco falla, los respaldos que están en él se pierden junto con todo lo demás.
       </p>
@@ -204,7 +230,7 @@ function RespaldosPage() {
               <button
                 onClick={handleRespaldarAhora}
                 disabled={creando || data.enCurso}
-                className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 disabled:opacity-50"
+                className="objetivo-tactil bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 disabled:opacity-50"
               >
                 {creando || data.enCurso ? 'Creando respaldo...' : 'Respaldar ahora'}
               </button>
@@ -213,11 +239,18 @@ function RespaldosPage() {
             {/* Respaldo automático */}
             <div className="bg-slate-800 rounded p-4">
               <h2 className="text-white font-bold mb-2">Respaldo automático diario</h2>
-              <label className="flex items-center gap-2 text-white text-sm mb-3">
-                <input type="checkbox" checked={activo} onChange={(e) => setActivo(e.target.checked)} />
+              {/* Casilla más grande (w-5 h-5) y con espacio vertical: más fácil de pulsar con el dedo */}
+              <label className="flex items-center gap-2 text-white text-sm mb-3 py-1">
+                <input
+                  type="checkbox"
+                  checked={activo}
+                  onChange={(e) => setActivo(e.target.checked)}
+                  className="w-5 h-5"
+                />
                 Activar el respaldo diario
               </label>
-              <div className="flex items-end gap-3 mb-2">
+              {/* flex-wrap: si la hora y el botón no caben en una línea, el botón pasa abajo */}
+              <div className="flex flex-wrap items-end gap-3 mb-2">
                 <div>
                   <label className="text-slate-400 text-sm block mb-1">Hora</label>
                   <input
@@ -230,12 +263,12 @@ function RespaldosPage() {
                 <button
                   onClick={handleGuardarConfiguracion}
                   disabled={!hayCambios || guardando}
-                  className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 disabled:opacity-50"
+                  className="objetivo-tactil bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 disabled:opacity-50"
                 >
                   {guardando ? 'Guardando...' : 'Guardar'}
                 </button>
               </div>
-              <p className=" text-xs">
+              <p className="text-slate-400 text-xs">
                 Hora guardada: {data.configuracion.hora} (formato de 24 horas, aunque el selector muestre a. m. / p. m.).
                 Se ejecuta mientras el sistema esté encendido; si estaba apagado a esa hora, se hace al encenderlo.
               </p>
@@ -248,79 +281,110 @@ function RespaldosPage() {
           {data.respaldos.length === 0 ? (
             <p className="text-slate-400">Todavía no se ha hecho ningún respaldo.</p>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-white text-sm">
-                <thead>
-                  <tr className="border-b border-slate-700">
-                    <th className="py-2 pr-4">Fecha y hora</th>
-                    <th className="py-2 pr-4">Origen</th>
-                    <th className="py-2 pr-4">Estado</th>
-                    <th className="py-2 pr-4">Tamaño</th>
-                    <th className="py-2 pr-4">Detalle</th>
-                    <th className="py-2">Acciones</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {data.respaldos.map((respaldo) => (
-                    <tr key={respaldo.id} className="border-b border-slate-800 align-top">
-                      <td className="py-2 pr-4 whitespace-nowrap">{formatearFechaHora(respaldo.creadoEn)}</td>
-                      <td className="py-2 pr-4">
-                        {respaldo.origen === 'manual' ? 'Manual' : 'Programado'}
-                        {respaldo.creadoPor && (
-                          <span className="block  text-xs">{respaldo.creadoPor.nombre}</span>
-                        )}
-                      </td>
-                      <td className="py-2 pr-4">
-                        {respaldo.estado === 'ok' ? (
-                          <span className="bg-green-700 text-xs px-2 py-1 rounded">Correcto</span>
-                        ) : (
-                          <span className="bg-red-700 text-xs px-2 py-1 rounded">Falló</span>
-                        )}
-                      </td>
-                      <td className="py-2 pr-4 whitespace-nowrap">{formatearTamano(respaldo.tamanoBytes)}</td>
-                      <td className="py-2 pr-4 max-w-md wrap-break-word text-xs">
-                        {respaldo.estado === 'error' ? (
-                          <span className="text-red-300">{respaldo.mensaje}</span>
-                        ) : respaldo.archivo === null ? (
-                          <span className="">Archivo eliminado (se conservan los últimos 14)</span>
-                        ) : respaldo.disponible ? (
-                          <span className="text-slate-400">{respaldo.archivo}</span>
-                        ) : (
-                          <span className="text-yellow-400">El archivo ya no está en el servidor</span>
-                        )}
-                      </td>
-                      <td className="py-2">
-                        {respaldo.disponible && (
-                          <button
-                            onClick={() => abrirVentanaDescarga(respaldo)}
-                            className="bg-purple-600 text-white px-3 py-1 rounded hover:bg-purple-700 text-xs"
-                          >
-                            Descargar
-                          </button>
-                        )}
-                      </td>
+            <>
+              {/* ===== Tabla: solo desde 768 px. En celular se ven las tarjetas ===== */}
+              <div className="hidden md:block overflow-x-auto">
+                <table className="w-full text-left text-white text-sm">
+                  <thead>
+                    <tr className="border-b border-slate-700">
+                      <th className="py-2 pr-4">Fecha y hora</th>
+                      <th className="py-2 pr-4">Origen</th>
+                      <th className="py-2 pr-4">Estado</th>
+                      <th className="py-2 pr-4">Tamaño</th>
+                      <th className="py-2 pr-4">Detalle</th>
+                      <th className="py-2">Acciones</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                  </thead>
+                  <tbody>
+                    {data.respaldos.map((respaldo) => (
+                      <tr key={respaldo.id} className="border-b border-slate-800 align-top">
+                        <td className="py-2 pr-4 whitespace-nowrap">{formatearFechaHora(respaldo.creadoEn)}</td>
+                        <td className="py-2 pr-4">
+                          {respaldo.origen === 'manual' ? 'Manual' : 'Programado'}
+                          {respaldo.creadoPor && (
+                            <span className="block text-slate-400 text-xs">{respaldo.creadoPor.nombre}</span>
+                          )}
+                        </td>
+                        <td className="py-2 pr-4">
+                          <InsigniaEstado estado={respaldo.estado} />
+                        </td>
+                        <td className="py-2 pr-4 whitespace-nowrap">{formatearTamano(respaldo.tamanoBytes)}</td>
+                        <td className="py-2 pr-4 max-w-md wrap-break-word text-xs">
+                          <DetalleRespaldo respaldo={respaldo} />
+                        </td>
+                        <td className="py-2">
+                          {respaldo.disponible && (
+                            <button
+                              onClick={() => abrirVentanaDescarga(respaldo)}
+                              className="bg-purple-600 text-white px-3 py-1 rounded hover:bg-purple-700 text-xs"
+                            >
+                              Descargar
+                            </button>
+                          )}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+
+              {/* ===== Vista de celular (menos de 768 px) =====
+                  Una tarjeta por respaldo, con los mismos datos y la misma
+                  acción que la fila de la tabla */}
+              <div className="md:hidden space-y-3">
+                {data.respaldos.map((respaldo) => (
+                  <div key={respaldo.id} className="bg-slate-800 rounded p-4 text-white text-sm">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <p className="font-bold">{formatearFechaHora(respaldo.creadoEn)}</p>
+                        <p className="text-slate-400 text-xs">
+                          {respaldo.origen === 'manual' ? 'Manual' : 'Programado'}
+                          {respaldo.creadoPor ? ` · ${respaldo.creadoPor.nombre}` : ''}
+                        </p>
+                      </div>
+                      <InsigniaEstado estado={respaldo.estado} />
+                    </div>
+
+                    <p className="text-slate-300 mt-2">Tamaño: {formatearTamano(respaldo.tamanoBytes)}</p>
+                    <p className="mt-1 text-xs wrap-break-word">
+                      <DetalleRespaldo respaldo={respaldo} />
+                    </p>
+
+                    {respaldo.disponible && (
+                      <button
+                        onClick={() => abrirVentanaDescarga(respaldo)}
+                        className="objetivo-tactil mt-3 bg-purple-600 text-white px-3 py-1 rounded hover:bg-purple-700 text-sm"
+                      >
+                        Descargar
+                      </button>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </>
           )}
         </>
       )}
 
       {/* Ventana de descarga: pide la contraseña porque un respaldo contiene
-          todos los datos personales de los clientes. No se cierra al hacer
-          clic fuera, para no perder lo escrito por accidente */}
+          todos los datos personales (de clientes y del personal). No se cierra
+          al hacer clic fuera, para no perder lo escrito por accidente.
+          max-h-full + overflow-y-auto: con el teclado abierto en un celular la
+          ventana puede ser más alta que el espacio visible; así se puede
+          desplazar y los botones no quedan fuera de alcance */}
       {respaldoADescargar && (
         <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-60 p-4">
-          <form onSubmit={handleDescargar} className="bg-slate-800 rounded p-6 w-full max-w-md">
+          <form
+            onSubmit={handleDescargar}
+            className="bg-slate-800 rounded p-6 w-full max-w-md max-h-full overflow-y-auto"
+          >
             <h2 className="text-white font-bold text-lg mb-2">Descargar respaldo</h2>
             <p className="text-slate-300 text-sm mb-1">
               {formatearFechaHora(respaldoADescargar.creadoEn)} — {formatearTamano(respaldoADescargar.tamanoBytes)}
             </p>
             <p className="text-slate-400 text-xs mb-4">
-              Este archivo contiene los datos personales de todos los clientes. Guárdalo en un lugar seguro y no lo
-              compartas. Por eso se pide tu contraseña de Administrador.
+              Este archivo contiene los datos personales de todos los clientes y del personal. Guárdalo en un lugar
+              seguro y no lo compartas. Por eso se pide tu contraseña de Administrador.
             </p>
 
             <label className="text-slate-400 text-sm block mb-1">Tu contraseña</label>
@@ -332,18 +396,18 @@ function RespaldosPage() {
               autoFocus
             />
 
-            <div className="flex gap-2 justify-end">
+            <div className="flex flex-wrap gap-2 justify-end">
               <button
                 type="button"
                 onClick={() => setRespaldoADescargar(null)}
-                className="bg-slate-600 text-white px-4 py-2 rounded hover:bg-slate-700"
+                className="objetivo-tactil bg-slate-600 text-white px-4 py-2 rounded hover:bg-slate-700"
               >
                 Cancelar
               </button>
               <button
                 type="submit"
                 disabled={descargando}
-                className="bg-purple-600 text-white px-4 py-2 rounded hover:bg-purple-700 disabled:opacity-50"
+                className="objetivo-tactil bg-purple-600 text-white px-4 py-2 rounded hover:bg-purple-700 disabled:opacity-50"
               >
                 {descargando ? 'Descargando...' : 'Descargar'}
               </button>

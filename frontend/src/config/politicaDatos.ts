@@ -11,9 +11,9 @@
 export const POLITICA_VERSION = '2026-11-v1'
 
 export const RESPONSABLE = {
-  nombre: '[COMPLETAR: nombre o razón social del gimnasio]',
-  identificacion: '[COMPLETAR: NIT o documento de identidad]',
-  direccion: '[COMPLETAR: dirección]',
-  correo: '[COMPLETAR: correo para consultas y reclamos]',
-  telefono: '[COMPLETAR: teléfono]',
+  nombre: 'GIMNASIO SWINT_FIT_FER',
+  identificacion: 'NIT: 123-234-345',
+  direccion: 'CARRERA 123 # 45-67, PASTO-NARIÑO',
+  correo: 'swin-fit@gmail.com',
+  telefono: '3456789876',
 }
