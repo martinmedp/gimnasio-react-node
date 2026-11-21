@@ -5,7 +5,7 @@ import path from 'path';
 import prisma from '../prisma';
 import { verificarToken, verificarRol, type RequestConUsuario } from '../middleware/auth';
 import { validarCuerpo } from '../utils/validar';
-import { esquemaUsuarioNuevo, esquemaUsuarioEdicion, esquemaEstadoUsuario } from '../utils/esquemas';
+import { esquemaUsuarioNuevo, esquemaUsuarioEdicion, esquemaEstadoUsuario, esquemaHorario } from '../utils/esquemas';
 import { crearSubidaDeImagenes } from '../utils/subidas';
 
 const router = Router();
@@ -46,6 +46,15 @@ function mensajeDeDuplicado(error: any): string {
   return campo.includes('documento') ? 'Ya existe un usuario con ese documento' : 'Ya existe un usuario con ese email';
 }
 
+// Igual que con :id, un :horarioId que no sea un número entero responde 400
+router.param('horarioId', (req, res, next, valor) => {
+  if (!/^\d+$/.test(valor)) {
+    return res.status(400).json({ error: 'Id de horario no válido' });
+  }
+  next();
+});
+
+
 // GET /usuarios — lista SOLO cuentas de personal (Administrador,
 // Recepcionista, Entrenador). Las cuentas de Cliente ahora se gestionan
 // desde la pantalla de Clientes, no aquí — por eso las excluimos con
@@ -55,7 +64,9 @@ router.get('/', verificarToken, verificarRol('Administrador'), async (req, res) 
   try {
     const usuarios = await prisma.usuario.findMany({
       where: { rol: { nombre: { not: 'Cliente' } } },
-      include: { rol: true },
+      // Los horarios van ordenados: por día (el enum de MySQL respeta el orden
+      // LUNES a DOMINGO) y luego por hora de inicio
+      include: { rol: true, horarios: { orderBy: [{ diaSemana: 'asc' }, { horaInicio: 'asc' }] } },
       orderBy: { nombre: 'asc' },
     });
 
@@ -231,6 +242,70 @@ router.put(
     }
   }
 );
+
+// POST /usuarios/:id/horarios — agrega un bloque de horario a un usuario con
+// rol Entrenador. Solo el Administrador
+router.post(
+  '/:id/horarios',
+  verificarToken,
+  verificarRol('Administrador'),
+  validarCuerpo(esquemaHorario),
+  async (req, res) => {
+    try {
+      const usuarioId = Number(req.params.id);
+      // Se vuelve a pasar el cuerpo por el esquema para obtener los datos limpios
+      const { diaSemana, horaInicio, horaFin } = esquemaHorario.parse(req.body);
+
+      const usuario = await prisma.usuario.findUnique({
+        where: { id: usuarioId },
+        select: { rol: { select: { nombre: true } } },
+      });
+      if (!usuario) {
+        return res.status(404).json({ error: 'Usuario no encontrado' });
+      }
+      if (usuario.rol.nombre !== 'Entrenador') {
+        return res.status(400).json({ error: 'Solo los usuarios con rol Entrenador tienen horario' });
+      }
+
+      // Dos bloques del mismo día se cruzan si uno empieza antes de que termine
+      // el otro y termina después de que empiece el otro. Uno que termina
+      // justo cuando empieza el siguiente (13:00 y 13:00) NO se cruza
+      const cruce = await prisma.horarioEntrenador.findFirst({
+        where: { usuarioId, diaSemana, horaInicio: { lt: horaFin }, horaFin: { gt: horaInicio } },
+      });
+      if (cruce) {
+        return res
+          .status(409)
+          .json({ error: `Se cruza con otro bloque del mismo día (${cruce.horaInicio} - ${cruce.horaFin})` });
+      }
+
+      const nuevoHorario = await prisma.horarioEntrenador.create({
+        data: { usuarioId, diaSemana, horaInicio, horaFin },
+      });
+      res.status(201).json(nuevoHorario);
+    } catch (error) {
+      console.error(error);
+      res.status(500).json({ error: 'Error al agregar el horario' });
+    }
+  }
+);
+
+// DELETE /usuarios/:id/horarios/:horarioId — quita un bloque de horario. El
+// bloque debe pertenecer a ese usuario: así un id equivocado no borra el de otro
+router.delete('/:id/horarios/:horarioId', verificarToken, verificarRol('Administrador'), async (req, res) => {
+  try {
+    const { count } = await prisma.horarioEntrenador.deleteMany({
+      where: { id: Number(req.params.horarioId), usuarioId: Number(req.params.id) },
+    });
+    if (count === 0) {
+      return res.status(404).json({ error: 'Horario no encontrado' });
+    }
+    res.status(204).send();
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: 'Error al eliminar el horario' });
+  }
+});
 
 router.delete('/:id', verificarToken, verificarRol('Administrador'), async (req: RequestConUsuario, res: Response) => {
   try {

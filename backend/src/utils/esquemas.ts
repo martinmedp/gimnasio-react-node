@@ -145,6 +145,8 @@ const datosPersonalesPersonal = {
   fechaIngreso: fechaOpcional('fecha de ingreso', true),
   contactoEmergenciaNombre: textoOpcional(100, 'El nombre del contacto de emergencia no puede superar los 100 caracteres'),
   contactoEmergenciaTelefono: telefonoOpcional,
+  // Solo tiene sentido para el rol Entrenador, pero se acepta siempre: es opcional
+  especialidad: textoOpcional(100, 'La especialidad no puede superar los 100 caracteres'),
 };
 
 // Cuerpo de POST /usuarios (crear personal)
@@ -200,3 +202,24 @@ export const esquemaEstadoUsuario = z.object({
     invalid_type_error: 'El estado debe ser verdadero o falso',
   }),
 });
+
+// ===== Horario de los entrenadores =====
+export const DIAS_SEMANA = ['LUNES', 'MARTES', 'MIERCOLES', 'JUEVES', 'VIERNES', 'SABADO', 'DOMINGO'] as const;
+
+// "HH:MM" en formato de 24 horas, el que entrega un <input type="time">
+const hora = z
+  .string({ required_error: 'La hora es obligatoria', invalid_type_error: 'La hora debe ser texto' })
+  .regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'La hora debe tener el formato HH:MM (24 horas)');
+
+// Cuerpo de POST /usuarios/:id/horarios. Como las horas son texto con ceros a
+// la izquierda ("05:00"), comparar los textos equivale a comparar las horas
+export const esquemaHorario = z
+  .object({
+    diaSemana: z.enum(DIAS_SEMANA, { errorMap: () => ({ message: 'Día de la semana no válido' }) }),
+    horaInicio: hora,
+    horaFin: hora,
+  })
+  .refine((d) => d.horaFin > d.horaInicio, {
+    message: 'La hora de fin debe ser posterior a la de inicio',
+    path: ['horaFin'],
+  });

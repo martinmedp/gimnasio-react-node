@@ -13,10 +13,20 @@ interface Rol {
   nombre: string
 }
 
+// Un bloque del horario semanal de un entrenador, tal como lo devuelve el
+// backend. Las horas son texto "HH:MM" de 24 horas
+interface Horario {
+  id: number
+  diaSemana: string
+  horaInicio: string
+  horaFin: string
+}
+
 // Un usuario del personal tal como lo devuelve GET /usuarios. Los datos
 // personales son opcionales en la base (los usuarios antiguos no los tienen),
 // por eso pueden venir null. Las fechas llegan como texto ISO
-// ("1990-05-20T00:00:00.000Z")
+// ("1990-05-20T00:00:00.000Z"). "horarios" solo tiene bloques si el usuario
+// es Entrenador
 interface Usuario {
   id: number
   nombre: string
@@ -31,6 +41,8 @@ interface Usuario {
   fotoUrl: string | null
   contactoEmergenciaNombre: string | null
   contactoEmergenciaTelefono: string | null
+  especialidad: string | null
+  horarios: Horario[]
 }
 
 // El formulario guarda TODO como texto (así trabajan los inputs). El backend
@@ -47,6 +59,7 @@ interface FormUsuario {
   fechaIngreso: string
   contactoEmergenciaNombre: string
   contactoEmergenciaTelefono: string
+  especialidad: string
 }
 
 const formVacio: FormUsuario = {
@@ -61,6 +74,23 @@ const formVacio: FormUsuario = {
   fechaIngreso: '',
   contactoEmergenciaNombre: '',
   contactoEmergenciaTelefono: '',
+  especialidad: '',
+}
+
+// Los días de la semana tal como los guarda la base (sin tildes) y cómo se
+// muestran. El orden es el de la semana, que es el del selector
+const DIAS_SEMANA = [
+  { valor: 'LUNES', etiqueta: 'Lunes' },
+  { valor: 'MARTES', etiqueta: 'Martes' },
+  { valor: 'MIERCOLES', etiqueta: 'Miércoles' },
+  { valor: 'JUEVES', etiqueta: 'Jueves' },
+  { valor: 'VIERNES', etiqueta: 'Viernes' },
+  { valor: 'SABADO', etiqueta: 'Sábado' },
+  { valor: 'DOMINGO', etiqueta: 'Domingo' },
+]
+
+function etiquetaDia(valor: string): string {
+  return DIAS_SEMANA.find((dia) => dia.valor === valor)?.etiqueta ?? valor
 }
 
 // Misma regla de teléfono que el backend: de 7 a 20 caracteres entre
@@ -72,6 +102,12 @@ const REGEX_TELEFONO = /^[\d\s()+-]{7,20}$/
 // da la fecha en UTC, y de noche en Colombia ya sería "mañana"
 function hoyLocal(): string {
   return new Date().toLocaleDateString('en-CA')
+}
+
+// ¿El rol elegido en el formulario es Entrenador? El formulario guarda el id
+// del rol (como texto), así que se busca su nombre en la lista de roles
+function esRolEntrenador(roles: Rol[] | undefined, rolId: string): boolean {
+  return roles?.find((rol) => String(rol.id) === rolId)?.nombre === 'Entrenador'
 }
 
 // Validación en el navegador antes de llamar al servidor (el servidor vuelve
@@ -112,6 +148,11 @@ function validarUsuario(f: FormUsuario, modo: 'crear' | 'editar'): Record<string
     errores.fechaNacimiento = 'La fecha de nacimiento no puede ser futura'
   }
 
+  // Mismo límite que el servidor
+  if (f.especialidad.trim().length > 100) {
+    errores.especialidad = 'La especialidad no puede superar los 100 caracteres'
+  }
+
   return errores
 }
 
@@ -130,6 +171,7 @@ function aFormulario(u: Usuario): FormUsuario {
     fechaIngreso: u.fechaIngreso?.substring(0, 10) ?? '',
     contactoEmergenciaNombre: u.contactoEmergenciaNombre ?? '',
     contactoEmergenciaTelefono: u.contactoEmergenciaTelefono ?? '',
+    especialidad: u.especialidad ?? '',
   }
 }
 
@@ -156,6 +198,8 @@ interface CamposUsuarioProps {
 
 function CamposUsuario({ modo, valores, onCambio, errores, roles }: CamposUsuarioProps) {
   const esCrear = modo === 'crear'
+  // La especialidad solo se pide cuando el rol elegido es Entrenador
+  const esEntrenador = esRolEntrenador(roles, valores.rolId)
   // Clases de todos los campos: ancho completo y min-w-0 para que un campo
   // (por ejemplo un select con texto largo) nunca ensanche el formulario
   const clase = 'w-full min-w-0 p-2 rounded bg-slate-700 text-white'
@@ -211,6 +255,20 @@ function CamposUsuario({ modo, valores, onCambio, errores, roles }: CamposUsuari
           ))}
         </select>
       </Campo>
+
+      {/* Solo para entrenadores: se muestra en el directorio que ven los clientes */}
+      {esEntrenador && (
+        <Campo etiqueta="Especialidad" className="col-span-2" error={errores.especialidad}>
+          <input
+            type="text"
+            maxLength={100}
+            placeholder="Ej. Musculación, funcional (opcional)"
+            value={valores.especialidad}
+            onChange={(e) => onCambio({ especialidad: e.target.value })}
+            className={clase}
+          />
+        </Campo>
+      )}
 
       <h3 className="col-span-2 text-white font-bold text-sm border-t border-slate-600 pt-3 mt-1">
         Datos personales
@@ -295,6 +353,171 @@ function CamposUsuario({ modo, valores, onCambio, errores, roles }: CamposUsuari
   )
 }
 
+// Sección "Horario semanal" del panel de edición de un entrenador. A diferencia
+// del resto del formulario, los horarios NO esperan al botón "Guardar cambios":
+// cada bloque que se agrega o se quita se guarda al instante, con su propia
+// petición al servidor. "horarios" llega ya de la lista de usuarios, así que se
+// actualiza sola cuando esa lista se refresca
+interface SeccionHorarioProps {
+  usuarioId: number
+  horarios: Horario[]
+  // Se llama después de cada cambio, para refrescar las listas
+  onCambio: () => void
+}
+
+function SeccionHorario({ usuarioId, horarios, onCambio }: SeccionHorarioProps) {
+  const { notificar, confirmar } = useNotification()
+
+  // Valores del bloque que se está armando, su error y la bandera de "agregando"
+  const [dia, setDia] = useState('LUNES')
+  const [horaInicio, setHoraInicio] = useState('')
+  const [horaFin, setHoraFin] = useState('')
+  const [errorHorario, setErrorHorario] = useState('')
+  const [agregando, setAgregando] = useState(false)
+
+  const agregar = async () => {
+    // Si ya hay un envío en curso, se ignora el segundo toque
+    if (agregando) return
+
+    // Mismas comprobaciones que el servidor. Las horas llegan como "HH:MM" con
+    // cero a la izquierda, así que comparar los textos equivale a comparar las horas
+    if (!horaInicio || !horaFin) {
+      setErrorHorario('Indica la hora de inicio y la de fin')
+      return
+    }
+    if (horaFin <= horaInicio) {
+      setErrorHorario('La hora de fin debe ser posterior a la de inicio')
+      return
+    }
+
+    setErrorHorario('')
+    setAgregando(true)
+    try {
+      await api.post(`/usuarios/${usuarioId}/horarios`, { diaSemana: dia, horaInicio, horaFin })
+      setHoraInicio('')
+      setHoraFin('')
+      onCambio()
+      notificar('Horario agregado', 'exito')
+    } catch (err) {
+      // El servidor avisa, por ejemplo, de un bloque que se cruza con otro del
+      // mismo día. Se muestra aquí mismo, junto a los campos que hay que corregir
+      setErrorHorario(mensajeDeError(err, 'No se pudo agregar el horario'))
+    } finally {
+      setAgregando(false)
+    }
+  }
+
+  const quitar = async (horario: Horario) => {
+    const confirmado = await confirmar(
+      `¿Quitar el bloque del ${etiquetaDia(horario.diaSemana)} de ${horario.horaInicio} a ${horario.horaFin}?`,
+      { variante: 'peligro', textoAceptar: 'Quitar' }
+    )
+    if (!confirmado) return
+
+    try {
+      await api.delete(`/usuarios/${usuarioId}/horarios/${horario.id}`)
+      onCambio()
+      notificar('Horario eliminado', 'exito')
+    } catch (err) {
+      notificar(mensajeDeError(err, 'Error al quitar el horario'), 'error')
+    }
+  }
+
+  // Esta sección vive DENTRO del formulario de edición, y un Enter en un campo de
+  // hora enviaría ese formulario (guardaría los cambios sin querer). Por eso, en
+  // los campos de hora, Enter agrega el bloque en vez de enviar el formulario.
+  // Por la misma razón TODOS los botones de aquí son type="button": un botón sin
+  // tipo, dentro de un formulario, envía el formulario
+  const alPulsarTecla = (e: React.KeyboardEvent) => {
+    if (e.key === 'Enter') {
+      e.preventDefault()
+      agregar()
+    }
+  }
+
+  const clase = 'w-full min-w-0 p-2 rounded bg-slate-700 text-white'
+
+  return (
+    <div className="col-span-2 border-t border-slate-600 pt-3 mt-1">
+      <h3 className="text-white font-bold text-sm">Horario semanal</h3>
+      <p className="text-slate-400 text-xs mb-3">
+        Los cambios de horario se guardan al instante, sin pulsar «Guardar cambios».
+      </p>
+
+      {horarios.length === 0 ? (
+        <p className="text-slate-400 text-sm mb-3">Sin horario asignado todavía.</p>
+      ) : (
+        <ul className="space-y-1 mb-3">
+          {horarios.map((horario) => (
+            <li
+              key={horario.id}
+              className="flex flex-wrap items-center justify-between gap-2 bg-slate-900 px-3 py-2 rounded text-sm text-slate-300"
+            >
+              <span>
+                <span className="font-bold text-white">{etiquetaDia(horario.diaSemana)}</span>: {horario.horaInicio} -{' '}
+                {horario.horaFin}
+              </span>
+              <button
+                type="button"
+                onClick={() => quitar(horario)}
+                className="objetivo-tactil bg-red-600 text-white px-3 py-1 rounded hover:bg-red-700 text-xs"
+              >
+                Quitar
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {/* Nuevo bloque: el día ocupa toda la fila, y Inicio y Fin quedan lado a lado */}
+      <div className="grid grid-cols-2 gap-2">
+        <Campo etiqueta="Día" className="col-span-2">
+          <select value={dia} onChange={(e) => setDia(e.target.value)} className={clase}>
+            {DIAS_SEMANA.map((d) => (
+              <option key={d.valor} value={d.valor}>
+                {d.etiqueta}
+              </option>
+            ))}
+          </select>
+        </Campo>
+        <Campo etiqueta="Hora de inicio">
+          <input
+            type="time"
+            value={horaInicio}
+            onChange={(e) => setHoraInicio(e.target.value)}
+            onKeyDown={alPulsarTecla}
+            className={clase}
+          />
+        </Campo>
+        <Campo etiqueta="Hora de fin">
+          <input
+            type="time"
+            value={horaFin}
+            onChange={(e) => setHoraFin(e.target.value)}
+            onKeyDown={alPulsarTecla}
+            className={clase}
+          />
+        </Campo>
+
+        {errorHorario && (
+          <p role="alert" className="col-span-2 text-red-400 text-xs">
+            {errorHorario}
+          </p>
+        )}
+
+        <button
+          type="button"
+          onClick={agregar}
+          disabled={agregando}
+          className="objetivo-tactil col-span-2 bg-blue-600 text-white px-3 py-2 rounded hover:bg-blue-700 text-sm disabled:opacity-50"
+        >
+          {agregando ? 'Agregando…' : 'Agregar bloque'}
+        </button>
+      </div>
+    </div>
+  )
+}
+
 function UsuariosPage() {
   const { notificar, confirmar } = useNotification()
   const queryClient = useQueryClient()
@@ -331,6 +554,14 @@ function UsuariosPage() {
   // dos formularios: las cuentas de cliente se crean desde la pantalla de Clientes
   const rolesDePersonal = roles?.filter((rol) => rol.nombre !== 'Cliente')
 
+  // Cualquier cambio en un usuario puede cambiar lo que ve el directorio de
+  // entrenadores (nombre, especialidad, foto, horarios, si está activo...), así
+  // que se refrescan las dos listas juntas
+  const refrescarListas = () => {
+    queryClient.invalidateQueries({ queryKey: ['usuarios'] })
+    queryClient.invalidateQueries({ queryKey: ['entrenadores'] })
+  }
+
   // ===== Crear =====
   const abrirNuevo = () => {
     setErrores({})
@@ -356,12 +587,18 @@ function UsuariosPage() {
 
     setGuardando(true)
     try {
-      await api.post('/usuarios', formNuevo)
+      // La especialidad solo se envía si el rol elegido es Entrenador: si se
+      // escribió y luego se cambió el rol, el campo queda oculto pero no se guarda
+      await api.post('/usuarios', {
+        ...formNuevo,
+        especialidad: esRolEntrenador(rolesDePersonal, formNuevo.rolId) ? formNuevo.especialidad : '',
+      })
       setFormNuevo(formVacio)
       setPanelNuevoAbierto(false)
-      queryClient.invalidateQueries({ queryKey: ['usuarios'] })
-      // La foto no se puede subir al crear (aún no existe el usuario): se agrega desde Editar
-      notificar('Usuario creado. Puedes agregarle la foto desde Editar.', 'exito')
+      refrescarListas()
+      // La foto y el horario no se pueden agregar al crear (aún no existe el
+      // usuario): se agregan desde Editar
+      notificar('Usuario creado. Puedes agregarle la foto y el horario desde Editar.', 'exito')
     } catch (err) {
       notificar(mensajeDeError(err, 'Error al crear el usuario'), 'error')
     } finally {
@@ -393,7 +630,7 @@ function UsuariosPage() {
         password: formEdit.password || undefined,
       })
       setUsuarioEditando(null)
-      queryClient.invalidateQueries({ queryKey: ['usuarios'] })
+      refrescarListas()
       notificar('Usuario actualizado correctamente', 'exito')
     } catch (err) {
       notificar(mensajeDeError(err, 'Error al actualizar el usuario'), 'error')
@@ -412,7 +649,7 @@ function UsuariosPage() {
 
     try {
       await api.put(`/usuarios/${usuarioId}/foto`, formData)
-      queryClient.invalidateQueries({ queryKey: ['usuarios'] })
+      refrescarListas()
       notificar('Foto actualizada', 'exito')
     } catch (err) {
       notificar(mensajeDeError(err, 'Error al subir la foto'), 'error')
@@ -440,7 +677,7 @@ function UsuariosPage() {
 
     try {
       await api.put(`/usuarios/${usuario.id}/estado`, { activo: !usuario.activo })
-      queryClient.invalidateQueries({ queryKey: ['usuarios'] })
+      refrescarListas()
       notificar(desactivar ? 'Cuenta desactivada' : 'Cuenta reactivada', 'exito')
     } catch (err) {
       // Por ejemplo: "No puedes desactivar tu propia cuenta"
@@ -458,7 +695,7 @@ function UsuariosPage() {
 
     try {
       await api.delete(`/usuarios/${usuario.id}`)
-      queryClient.invalidateQueries({ queryKey: ['usuarios'] })
+      refrescarListas()
       notificar('Usuario eliminado', 'exito')
     } catch (err) {
       // El backend explica el motivo: por ejemplo, que el usuario ya tiene pagos
@@ -489,7 +726,7 @@ function UsuariosPage() {
 
       {/* ===== Panel: NUEVO USUARIO ===== */}
       <PanelLateral abierto={panelNuevoAbierto} titulo="Nuevo usuario del personal" onCerrar={() => setPanelNuevoAbierto(false)}>
-        <form onSubmit={handleCrear} noValidate className="grid grid-cols-[repeat(2,minmax(0,1fr))] gap-3">
+        <form onSubmit={handleCrear} noValidate className="grid grid-cols-2 gap-3">
           <CamposUsuario
             modo="crear"
             valores={formNuevo}
@@ -523,7 +760,7 @@ function UsuariosPage() {
           que el panel cerrado no dibuja su contenido */}
       <PanelLateral abierto={usuarioEditando !== null} titulo="Editar usuario" onCerrar={() => setUsuarioEditando(null)}>
         {usuarioEditando && (
-          <form onSubmit={handleActualizar} noValidate className="grid grid-cols-[repeat(2,minmax(0,1fr))] gap-3">
+          <form onSubmit={handleActualizar} noValidate className="grid grid-cols-2 gap-3">
             {/* Foto y botón para cambiarla. "usuarioEditando" es una copia
                 tomada al abrir el panel, así que su fotoUrl no se actualiza al
                 subir una foto nueva; por eso la foto mostrada se toma de la
@@ -559,6 +796,25 @@ function UsuariosPage() {
               errores={errores}
               roles={rolesDePersonal}
             />
+
+            {/* Horario: depende del rol GUARDADO, porque el servidor solo acepta
+                horarios para usuarios que ya son Entrenador. Si en el formulario se
+                eligió Entrenador pero el cambio aún no se guarda, se avisa. Igual
+                que con la foto, los horarios se toman de la lista (que sí se
+                refresca) y no de la copia que se tomó al abrir el panel */}
+            {usuarioEditando.rol.nombre === 'Entrenador' ? (
+              <SeccionHorario
+                usuarioId={usuarioEditando.id}
+                horarios={usuarios?.find((u) => u.id === usuarioEditando.id)?.horarios ?? usuarioEditando.horarios ?? []}
+                onCambio={refrescarListas}
+              />
+            ) : (
+              esRolEntrenador(rolesDePersonal, formEdit.rolId) && (
+                <p className="col-span-2 text-slate-400 text-xs">
+                  Guarda los cambios para poder asignarle un horario como entrenador.
+                </p>
+              )
+            )}
 
             <div className="col-span-2 flex gap-2 mt-2">
               <button
@@ -622,7 +878,13 @@ function UsuariosPage() {
                         </div>
                       </div>
                     </td>
-                    <td className="py-2 pr-4">{usuario.rol.nombre}</td>
+                    <td className="py-2 pr-4">
+                      {usuario.rol.nombre}
+                      {/* La especialidad solo existe para los entrenadores */}
+                      {usuario.especialidad && (
+                        <span className="block text-slate-400 text-xs">{usuario.especialidad}</span>
+                      )}
+                    </td>
                     <td className="py-2 pr-4">{usuario.documento ?? '-'}</td>
                     <td className="py-2 pr-4">{usuario.telefono ?? '-'}</td>
                     <td className="py-2 pr-4">
@@ -663,7 +925,10 @@ function UsuariosPage() {
                   <InsigniaEstado activo={usuario.activo} />
                 </div>
 
-                <p className="text-slate-300 mt-2">Rol: {usuario.rol.nombre}</p>
+                <p className="text-slate-300 mt-2">
+                  Rol: {usuario.rol.nombre}
+                  {usuario.especialidad ? ` · ${usuario.especialidad}` : ''}
+                </p>
                 {usuario.documento && <p className="text-slate-400 text-xs mt-1">Documento: {usuario.documento}</p>}
                 {usuario.telefono && <p className="text-slate-400 text-xs mt-1">Teléfono: {usuario.telefono}</p>}
 
