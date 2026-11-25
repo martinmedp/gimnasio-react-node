@@ -3,7 +3,8 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { QRCodeSVG } from 'qrcode.react'
 import { useAuth } from '../context/AuthContext'
 import { useNotification } from '../context/NotificationContext'
-import api, { API_URL } from '../api'
+import api from '../api'
+import ImagenProtegida from '../components/ImagenProtegida'
 
 interface Cliente {
   id: number
@@ -61,8 +62,8 @@ function MiPerfilPage() {
       <div className="bg-slate-800 rounded p-6 flex gap-6">
         <div className="flex flex-col items-center gap-2">
           {cliente.fotoUrl ? (
-            <img
-              src={`${API_URL}${cliente.fotoUrl}`}
+            <ImagenProtegida
+              ruta={cliente.fotoUrl}
               alt={cliente.nombre}
               className="w-32 h-32 object-cover rounded-full border-2 border-slate-600"
             />

@@ -2,7 +2,8 @@ import { useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useAuth } from '../context/AuthContext'
 import { useNotification } from '../context/NotificationContext'
-import api, { API_URL } from '../api'
+import api from '../api'
+import ImagenProtegida from '../components/ImagenProtegida'
 
 interface SeccionCuerpo {
   id: number
@@ -217,8 +218,8 @@ function EjerciciosPage() {
           {ejerciciosFiltrados.map((ejercicio) => (
             <div key={ejercicio.id} className="bg-slate-800 rounded p-4">
               {ejercicio.imagenUrl ? (
-                <img
-                  src={`${API_URL}${ejercicio.imagenUrl}`}
+                <ImagenProtegida
+                  ruta={ejercicio.imagenUrl}
                   alt={ejercicio.nombre}
                   onClick={() => setEjercicioAmpliado(ejercicio)}
                   className="w-full h-56 object-contain bg-slate-900 rounded mb-2 cursor-pointer hover:opacity-80 transition"
@@ -264,8 +265,8 @@ function EjerciciosPage() {
           className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4 sm:p-8 cursor-pointer"
         >
           <div className="max-w-3xl w-full">
-            <img
-              src={`${API_URL}${ejercicioAmpliado.imagenUrl}`}
+            <ImagenProtegida
+              ruta={ejercicioAmpliado.imagenUrl}
               alt={ejercicioAmpliado.nombre}
               className="w-full max-h-[80vh] object-contain rounded"
             />
@@ -319,8 +320,8 @@ function EjerciciosPage() {
             {ejercicioEditando.imagenUrl && (
               <div>
                 <p className="text-slate-400 text-xs mb-1">Imagen actual:</p>
-                <img
-                  src={`${API_URL}${ejercicioEditando.imagenUrl}`}
+                <ImagenProtegida
+                  ruta={ejercicioEditando.imagenUrl}
                   alt={ejercicioEditando.nombre}
                   className="w-full h-32 object-contain bg-slate-900 rounded"
                 />

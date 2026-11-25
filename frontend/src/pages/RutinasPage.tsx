@@ -3,7 +3,8 @@ import { useParams, Link } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useAuth } from '../context/AuthContext'
 import { useNotification } from '../context/NotificationContext'
-import api, { API_URL } from '../api'
+import api from '../api'
+import ImagenProtegida from '../components/ImagenProtegida'
 
 interface Cliente {
   id: number
@@ -442,8 +443,8 @@ function RutinasPage() {
                 {rutina.rutinaEjercicios.map((item) => (
                   <div key={item.id} className="flex flex-wrap items-center gap-3 bg-slate-900 p-2 rounded">
                     {item.ejercicio.imagenUrl ? (
-                      <img
-                        src={`${API_URL}${item.ejercicio.imagenUrl}`}
+                      <ImagenProtegida
+                        ruta={item.ejercicio.imagenUrl}
                         alt={item.ejercicio.nombre}
                         onClick={() => setEjercicioAmpliado(item.ejercicio)}
                         className="w-12 h-12 object-cover rounded cursor-pointer hover:opacity-80 transition"
@@ -495,8 +496,8 @@ function RutinasPage() {
           className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4 sm:p-8 cursor-pointer"
         >
           <div className="max-w-3xl w-full">
-            <img
-              src={`${API_URL}${ejercicioAmpliado.imagenUrl}`}
+            <ImagenProtegida
+              ruta={ejercicioAmpliado.imagenUrl}
               alt={ejercicioAmpliado.nombre}
               className="w-full max-h-[80vh] object-contain rounded"
             />

@@ -2,7 +2,8 @@ import { useState, useRef, useEffect } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Html5Qrcode } from 'html5-qrcode'
 import { useNotification } from '../context/NotificationContext'
-import api, { API_URL } from '../api'
+import api from '../api'
+import Avatar from '../components/Avatar'
 import TarjetaDato from '../components/TarjetaDato'
 import { formatearFechaHora, rangoPreset } from '../utils/formato'
 
@@ -362,7 +363,7 @@ function AsistenciaPage() {
       <div className="flex flex-col gap-2 max-w-xl mb-10">
         {asistenciasHoy?.map((asistencia) => (
           <div key={asistencia.id} className="bg-slate-800 rounded p-3 flex items-center gap-3">
-            {asistencia.cliente.fotoUrl ? (
+          {/*  {asistencia.cliente.fotoUrl ? (
               <img
                 src={`${API_URL}${asistencia.cliente.fotoUrl}`}
                 alt={asistencia.cliente.nombre}
@@ -372,7 +373,8 @@ function AsistenciaPage() {
               <div className="w-10 h-10 rounded-full bg-slate-700 flex items-center justify-center text-slate-400 text-xs">
                 S/F
               </div>
-            )}
+            )} */}
+            <Avatar nombre={asistencia.cliente.nombre} fotoUrl={asistencia.cliente.fotoUrl} />
             <div className="flex-1">
               <p className="text-white text-sm font-bold">
                 {asistencia.cliente.nombre}
@@ -386,6 +388,7 @@ function AsistenciaPage() {
                 {new Date(asistencia.fecha).toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' })}
               </p>
             </div>
+          
           </div>
         ))}
       </div>
